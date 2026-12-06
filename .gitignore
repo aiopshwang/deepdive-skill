@@ -1,0 +1,15 @@
+# local-only notes and private records — never published
+internal/
+
+# working files the skill writes
+.deepdive/
+.scratch/
+field-log.md
+
+# python / editors / OS
+__pycache__/
+*.pyc
+.DS_Store
+
+# local tool settings
+.claude/

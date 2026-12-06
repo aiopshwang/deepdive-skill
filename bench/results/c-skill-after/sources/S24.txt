@@ -1,0 +1,40 @@
+모델 보기 — 계약 (mop:contract)
+
+두 쪽이 맺은 약속. 기간과 당사자를 가진다.
+
+문서
+
+mop: "2.1"
+kind: mop:contract
+version: 1.2
+traits:
+  - id: mop:signed-on
+    type: date
+    required: true
+  - id: mop:starts-on
+    type: date
+    required: true
+  - id: mop:ends-on
+    type: date
+links:
+  - id: mop:has-party
+    to: mop:contract-party
+    count: many
+    mirror: mop:party-of
+clauses:
+  - id: mop:two-parties
+    sort: 수
+    of: mop:has-party
+    grade: 막음
+  - id: mop:ends-after-start
+    sort: 견줌
+    of: mop:ends-on
+    grade: 알림
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 1개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 창고 관리 · 배송 추적.
+
+모델의 목록: /models

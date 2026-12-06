@@ -1,0 +1,62 @@
+05:27:52	GET	/	200	4727	curl/8.7.1
+05:28:31	GET	/	200	4727	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/primer/1	200	5581	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/primer/2	200	4753	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/primer/3	200	4885	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/1/1	200	6380	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/1/2	200	5579	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/2/1	200	5679	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/2/2	200	5998	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/3/1	200	5639	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/3/2	200	5873	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/3/3	200	5654	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/4/1	200	5463	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/spec/4/2	200	5592	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/tools/1	200	4499	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/tools/2	200	5243	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/faq/1	200	4566	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/faq/2	200	4711	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/models	200	6884	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/blog	200	4436	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/glossary	200	4186	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:40	GET	/more	200	4155	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/account-manager	200	6071	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/carrier	200	6027	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/contract	200	6328	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/contract-party	200	6287	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/corporate-customer	200	6268	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/customer	200	6267	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/invoice	200	6276	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/order	200	6396	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/order-line	200	6282	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/payment	200	6160	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/product	200	6232	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/purchase-order	200	6264	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/service-contract	200	6252	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/shipment	200	6239	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/stock-item	200	6243	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/storage-zone	200	6171	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/subscription-order	200	6330	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/models/warehouse	200	6145	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/blog/2024-intro	200	4720	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/blog/2025-lessons	200	5031	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/blog/2026-roadmap	200	4766	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/migration	200	4960	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/errata	200	4805	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/changelog/1	200	4563	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/appendix/a	200	4753	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:45	GET	/appendix/b	200	4771	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:52	GET	/changelog/2	200	4437	Mozilla/5.0 (compatible; deepdive-ledger)
+05:28:52	GET	/changelog/3	404	150	curl/8.7.1
+05:28:52	GET	/changelog/0	404	150	curl/8.7.1
+05:28:52	GET	/spec/1/3	404	150	curl/8.7.1
+05:28:52	GET	/spec/2/3	404	150	curl/8.7.1
+05:28:52	GET	/spec/3/4	404	150	curl/8.7.1
+05:28:52	GET	/spec/4/3	404	150	curl/8.7.1
+05:28:52	GET	/primer/4	404	150	curl/8.7.1
+05:28:52	GET	/tools/3	404	150	curl/8.7.1
+05:28:52	GET	/faq/3	404	150	curl/8.7.1
+05:28:52	GET	/appendix/c	404	150	curl/8.7.1
+05:28:52	GET	/blog/2023	404	150	curl/8.7.1
+05:28:52	GET	/sitemap.xml	404	150	curl/8.7.1
+05:28:52	GET	/robots.txt	404	150	curl/8.7.1

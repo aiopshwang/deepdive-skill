@@ -1,0 +1,16 @@
+{
+  "description": "deepdive: asks for the depth check on every user message",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/prompt_check.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

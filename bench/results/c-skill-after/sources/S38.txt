@@ -1,0 +1,36 @@
+모델 보기 — 구독 주문 (mop:subscription-order)
+
+정해진 기간마다 되풀이되는 주문.
+
+문서
+
+mop: "2.1"
+kind: mop:subscription-order
+parent: mop:order
+version: 3.5
+traits:
+  - id: mop:billing-period
+    type: duration
+    required: true
+  - id: mop:starts-on
+    type: date
+    required: true
+  - id: mop:ends-on
+    type: date
+links:
+  - id: mop:renews
+    to: mop:subscription-order
+    count: one
+clauses:
+  - id: mop:ends-after-start
+    sort: 견줌
+    of: mop:ends-on
+    grade: 막음
+
+풀이
+
+부모는 mop:order 하나다. 그 종의 결 · 이음 · 단서를 물려받는다.
+이음 1개 가운데 mirror 로 짝지은 것은 0개다.
+이 문서를 쓰는 시스템: 주문 시스템 · 정산.
+
+모델의 목록: /models

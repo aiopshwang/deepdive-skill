@@ -1,0 +1,34 @@
+모델 보기 — 결제 (mop:payment)
+
+실제로 들어온 돈.
+
+문서
+
+mop: "2.1"
+kind: mop:payment
+version: 4.2
+traits:
+  - id: mop:paid-at
+    type: datetime
+    required: true
+  - id: mop:amount
+    type: decimal
+    required: true
+links:
+  - id: mop:pays
+    to: mop:invoice
+    count: one
+    mirror: mop:paid-by
+clauses:
+  - id: mop:amount-positive
+    sort: 값
+    of: mop:amount
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 1개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 고객 관리 · 영업 지원.
+
+모델의 목록: /models

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "deepdive",
+  "version": "0.1.0",
+  "description": "Stops your agent from skimming and makes it show receipts: every source listed up front, every quote machine-checked against the saved original, every report ending in an auditable count.",
+  "author": {
+    "name": "aiopshwang",
+    "url": "https://github.com/aiopshwang"
+  },
+  "homepage": "https://github.com/aiopshwang/deepdive-skill",
+  "repository": "https://github.com/aiopshwang/deepdive-skill",
+  "license": "MIT",
+  "keywords": ["deep-research", "verification", "citations", "evidence", "anti-skim", "agent-skills"],
+  "skills": ["./skills/deepdive"]
+}

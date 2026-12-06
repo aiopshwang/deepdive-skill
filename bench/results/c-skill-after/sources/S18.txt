@@ -1,0 +1,22 @@
+모델 보기
+
+지금 회사에서 쓰는 모델의 종 가운데 18개를 문서 그대로 보인다. 규격을 읽은 뒤에 보면 좋다.
+
+주문: /models/order
+구매 주문: /models/purchase-order
+구독 주문: /models/subscription-order
+주문 줄: /models/order-line
+고객: /models/customer
+법인 고객: /models/corporate-customer
+담당자: /models/account-manager
+상품: /models/product
+계약: /models/contract
+서비스 계약: /models/service-contract
+계약 당사자: /models/contract-party
+청구서: /models/invoice
+결제: /models/payment
+창고: /models/warehouse
+보관 구역: /models/storage-zone
+재고: /models/stock-item
+배송: /models/shipment
+운송사: /models/carrier

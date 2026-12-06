@@ -1,0 +1,28 @@
+모델 보기 — 담당자 (mop:account-manager)
+
+법인 고객을 맡는 우리 쪽 사람.
+
+문서
+
+mop: "2.1"
+kind: mop:account-manager
+version: 4.3
+traits:
+  - id: mop:staff-number
+    type: text
+    required: true
+  - id: mop:assigned-on
+    type: date
+clauses:
+  - id: mop:has-staff-number
+    sort: 있음
+    of: mop:staff-number
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+나가는 이음이 없다.
+이 문서를 쓰는 시스템: 주문 시스템 · 정산.
+
+모델의 목록: /models

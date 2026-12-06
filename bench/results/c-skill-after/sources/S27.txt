@@ -1,0 +1,38 @@
+모델 보기 — 고객 (mop:customer)
+
+우리와 거래하는 사람이나 회사.
+
+문서
+
+mop: "2.1"
+kind: mop:customer
+version: 1.2
+traits:
+  - id: mop:display-name
+    type: text
+    required: true
+  - id: mop:joined-on
+    type: date
+    required: true
+  - id: mop:fax-number
+    type: text
+    dormant:
+      since: 2026-02-01
+links:
+  - id: mop:has-order
+    to: mop:order
+    count: many
+    mirror: mop:ordered-by
+clauses:
+  - id: mop:has-name
+    sort: 있음
+    of: mop:display-name
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 1개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 창고 관리 · 배송 추적.
+
+모델의 목록: /models

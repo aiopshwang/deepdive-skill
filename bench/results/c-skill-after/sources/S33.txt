@@ -1,0 +1,33 @@
+모델 보기 — 구매 주문 (mop:purchase-order)
+
+한 번 사고 끝나는 주문.
+
+문서
+
+mop: "2.1"
+kind: mop:purchase-order
+parent: mop:order
+version: 3.5
+traits:
+  - id: mop:delivery-due
+    type: date
+  - id: mop:gift-wrapped
+    type: boolean
+links:
+  - id: mop:shipped-as
+    to: mop:shipment
+    count: many
+    mirror: mop:carries-order
+clauses:
+  - id: mop:due-after-order
+    sort: 견줌
+    of: mop:delivery-due
+    grade: 알림
+
+풀이
+
+부모는 mop:order 하나다. 그 종의 결 · 이음 · 단서를 물려받는다.
+이음 1개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 창고 관리 · 배송 추적.
+
+모델의 목록: /models

@@ -1,0 +1,44 @@
+모델 보기 — 주문 (mop:order)
+
+고객이 물건이나 서비스를 사겠다고 한 일.
+
+문서
+
+mop: "2.1"
+kind: mop:order
+version: 2.2
+traits:
+  - id: mop:ordered-on
+    type: date
+    required: true
+  - id: mop:total-amount
+    type: decimal
+    required: true
+  - id: mop:memo
+    type: text
+links:
+  - id: mop:ordered-by
+    to: mop:customer
+    count: one
+    mirror: mop:has-order
+  - id: mop:has-line
+    to: mop:order-line
+    count: many
+    mirror: mop:line-of
+clauses:
+  - id: mop:has-orderer
+    sort: 있음
+    of: mop:ordered-by
+    grade: 막음
+  - id: mop:has-a-line
+    sort: 수
+    of: mop:has-line
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 2개 가운데 mirror 로 짝지은 것은 2개다.
+이 문서를 쓰는 시스템: 창고 관리 · 배송 추적.
+
+모델의 목록: /models

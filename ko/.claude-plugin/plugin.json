@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "deepdive-ko",
+  "version": "0.1.0",
+  "description": "deepdive 한국어판. 에이전트가 겉핥기로 일하지 않게 하고, 읽었다는 말을 증거로 남기게 한다: 볼 것을 먼저 세고, 따온 문장을 받아 둔 원문과 기계가 맞대고, 센 수로 보고한다.",
+  "author": {
+    "name": "aiopshwang",
+    "url": "https://github.com/aiopshwang"
+  },
+  "homepage": "https://github.com/aiopshwang/deepdive-skill",
+  "repository": "https://github.com/aiopshwang/deepdive-skill",
+  "license": "MIT",
+  "keywords": ["deep-research", "verification", "korean", "agent-skills"],
+  "skills": ["./skills/deepdive"]
+}

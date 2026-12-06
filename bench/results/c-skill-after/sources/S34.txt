@@ -1,0 +1,33 @@
+모델 보기 — 서비스 계약 (mop:service-contract)
+
+서비스를 대는 계약.
+
+문서
+
+mop: "2.1"
+kind: mop:service-contract
+parent: mop:contract
+version: 1.6
+traits:
+  - id: mop:term
+    type: duration
+    required: true
+  - id: mop:response-time
+    type: duration
+links:
+  - id: mop:covers
+    to: mop:product
+    count: many
+clauses:
+  - id: mop:term-at-least-month
+    sort: 값
+    of: mop:term
+    grade: 알림
+
+풀이
+
+부모는 mop:contract 하나다. 그 종의 결 · 이음 · 단서를 물려받는다.
+이음 1개 가운데 mirror 로 짝지은 것은 0개다.
+이 문서를 쓰는 시스템: 고객 관리 · 영업 지원.
+
+모델의 목록: /models

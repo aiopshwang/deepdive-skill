@@ -1,0 +1,36 @@
+모델 보기 — 재고 (mop:stock-item)
+
+어느 구역에 있는 어느 상품의 수량.
+
+문서
+
+mop: "2.1"
+kind: mop:stock-item
+version: 3.2
+traits:
+  - id: mop:on-hand
+    type: integer
+    required: true
+  - id: mop:counted-at
+    type: datetime
+links:
+  - id: mop:stock-of
+    to: mop:product
+    count: one
+    mirror: mop:stocked-as
+  - id: mop:kept-in
+    to: mop:storage-zone
+    count: one
+clauses:
+  - id: mop:not-negative
+    sort: 값
+    of: mop:on-hand
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 2개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 고객 관리 · 영업 지원.
+
+모델의 목록: /models

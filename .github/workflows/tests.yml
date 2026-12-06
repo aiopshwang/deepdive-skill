@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unittest:
+    name: python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.9", "3.11", "3.13"]
+        include:
+          - os: macos-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run the tests (standard library only, nothing to install)
+        run: python -B -m unittest discover -s tests -v
+      - name: Both editions ship the same tool and the same hook
+        run: |
+          cmp skills/deepdive/scripts/ledger.py ko/skills/deepdive/scripts/ledger.py
+          cmp hooks/prompt_check.py ko/hooks/prompt_check.py

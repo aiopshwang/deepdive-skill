@@ -1,0 +1,4 @@
+interface:
+  display_name: "deepdive"
+  short_description: "겉핥기 대신 깊게: 볼 것을 세고, 본 것을 장부에 남기고, 센 수로 보고합니다."
+  default_prompt: "$deepdive 이 일을 깊게 해 줘."

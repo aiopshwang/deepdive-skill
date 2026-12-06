@@ -1,0 +1,16 @@
+{
+  "description": "deepdive(한국어판): 사용자의 글마다 깊이 점검을 하게 한다",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/prompt_check.py\" --lang ko",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deepdive-skill",
+  "owner": {
+    "name": "aiopshwang",
+    "url": "https://github.com/aiopshwang"
+  },
+  "metadata": {
+    "description": "deepdive: the anti-skim skill. Receipts for your agent's research.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "deepdive",
+      "source": "./",
+      "description": "Stops your agent from skimming and makes it show receipts: every source listed up front, every quote machine-checked against the saved original, every report ending in an auditable count.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["deep-research", "verification", "citations", "evidence"]
+    },
+    {
+      "name": "deepdive-ko",
+      "source": "./ko",
+      "description": "deepdive 한국어판. 겉핥기 대신 깊게: 볼 것을 세고, 따온 문장을 원문과 기계가 맞대고, 센 수로 보고한다.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["deep-research", "verification", "korean"]
+    }
+  ]
+}

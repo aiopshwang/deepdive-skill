@@ -1,0 +1,33 @@
+모델 보기 — 창고 (mop:warehouse)
+
+물건을 두는 곳.
+
+문서
+
+mop: "2.1"
+kind: mop:warehouse
+version: 2.2
+traits:
+  - id: mop:site-name
+    type: text
+    required: true
+  - id: mop:opened-on
+    type: date
+links:
+  - id: mop:has-zone
+    to: mop:storage-zone
+    count: many
+    mirror: mop:zone-of
+clauses:
+  - id: mop:has-a-zone
+    sort: 수
+    of: mop:has-zone
+    grade: 알림
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 1개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 주문 시스템 · 정산.
+
+모델의 목록: /models

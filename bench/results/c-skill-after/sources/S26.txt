@@ -1,0 +1,33 @@
+모델 보기 — 법인 고객 (mop:corporate-customer)
+
+회사인 고객.
+
+문서
+
+mop: "2.1"
+kind: mop:corporate-customer
+parent: mop:customer
+version: 3.5
+traits:
+  - id: mop:business-number
+    type: text
+    required: true
+  - id: mop:credit-limit
+    type: decimal
+links:
+  - id: mop:managed-by
+    to: mop:account-manager
+    count: one
+clauses:
+  - id: mop:has-business-number
+    sort: 있음
+    of: mop:business-number
+    grade: 막음
+
+풀이
+
+부모는 mop:customer 하나다. 그 종의 결 · 이음 · 단서를 물려받는다.
+이음 1개 가운데 mirror 로 짝지은 것은 0개다.
+이 문서를 쓰는 시스템: 주문 시스템 · 정산.
+
+모델의 목록: /models

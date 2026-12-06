@@ -1,0 +1,7 @@
+그 밖의 문서
+
+옮기기(판을 올리는 법): /migration
+정오표: /errata
+바뀐 것(판마다): /changelog/1 (2쪽)
+붙임 가 — 크기의 권장 상한: /appendix/a
+붙임 나 — 바깥과 주고받기: /appendix/b

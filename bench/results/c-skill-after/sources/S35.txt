@@ -1,0 +1,35 @@
+모델 보기 — 배송 (mop:shipment)
+
+창고에서 고객에게 가는 한 번의 보냄.
+
+문서
+
+mop: "2.1"
+kind: mop:shipment
+version: 1.2
+traits:
+  - id: mop:shipped-at
+    type: datetime
+  - id: mop:tracking-code
+    type: text
+links:
+  - id: mop:carries-order
+    to: mop:purchase-order
+    count: one
+    mirror: mop:shipped-as
+  - id: mop:carried-by
+    to: mop:carrier
+    count: one
+clauses:
+  - id: mop:has-carrier
+    sort: 있음
+    of: mop:carried-by
+    grade: 막음
+
+풀이
+
+부모가 없는 뿌리 종이다.
+이음 2개 가운데 mirror 로 짝지은 것은 1개다.
+이 문서를 쓰는 시스템: 창고 관리 · 배송 추적.
+
+모델의 목록: /models
