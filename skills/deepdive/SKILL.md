@@ -4,7 +4,7 @@ description: "Do the work several levels deeper instead of skimming, and leave r
 license: MIT
 compatibility: Needs python3 (3.9 or later) to run the bundled ledger tool. Saving web originals needs network access.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   homepage: https://github.com/aiopshwang/deepdive-skill
 ---
 

@@ -4,7 +4,7 @@ description: "받은 일을 겉핥기로 하지 않고 깊게 하게 하는 절�
 license: MIT
 compatibility: 장부 도구를 돌리려면 python3(3.9 이상)가 있어야 한다. 웹 원문을 받으려면 네트워크가 열려 있어야 한다.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   language: ko
   homepage: https://github.com/aiopshwang/deepdive-skill
 ---

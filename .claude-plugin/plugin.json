@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "deepdive",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Stops your agent from skimming and makes it show receipts: every source listed up front, every quote machine-checked against the saved original, every report ending in an auditable count.",
   "author": {
     "name": "aiopshwang",

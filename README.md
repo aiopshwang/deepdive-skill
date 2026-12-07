@@ -188,7 +188,7 @@ Everything behind the table is in the repository: [the three answers, the ledger
 
 ## Status: what is verified and what is not
 
-This is v0.1.0, an early release. In the spirit of the skill:
+This is v0.1.1, an early release. In the spirit of the skill:
 
 | Verified | Not verified yet |
 |---|---|
