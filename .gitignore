@@ -13,3 +13,6 @@ __pycache__/
 
 # local tool settings
 .claude/
+
+# eval run output
+evals/results/

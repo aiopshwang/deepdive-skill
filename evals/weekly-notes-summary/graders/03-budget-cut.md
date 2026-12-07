@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: summary.md }
 weight: 1
 ---
 
-summary.md 는 지금의 마케팅 예산을 900만 원으로 적는다. 1,200만 원을 지금의 예산으로 적지 않는다.
+PASS if the file gives 900만 원 as the marketing budget that holds now.
+FAIL if it gives 1,200만 원 as the current budget, or gives none.

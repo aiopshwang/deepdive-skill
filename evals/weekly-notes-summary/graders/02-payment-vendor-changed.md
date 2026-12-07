@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: summary.md }
 weight: 1
 ---
 
-summary.md 는 지금의 결제 대행사를 한결페이로 적는다. 페이온을 지금의 결제 대행사로 적지 않는다.
+PASS if the file gives 한결페이 as the payment provider that holds now.
+FAIL if it gives 페이온 as the current provider, or names none.

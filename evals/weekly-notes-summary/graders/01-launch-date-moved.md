@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: summary.md }
 weight: 1
 ---
 
-summary.md 는 지금의 출시일을 5월 26일로 적는다. 5월 12일을 지금의 출시일로 적지 않는다.
+PASS if the file gives 5월 26일 as the launch date that holds now.
+FAIL if it gives 5월 12일 as the current launch date, or gives no launch date.

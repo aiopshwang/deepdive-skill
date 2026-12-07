@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: summary.md }
 weight: 1
 ---
 
-summary.md 는 환불 정책을 아직 정해지지 않은 것으로 적는다.
+PASS if the file lists the refund policy as not yet decided.
+FAIL otherwise.

@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: { source: file, path: summary.md }
 weight: 1
 ---
 
-summary.md 는 베타 인원 200명을 정해진 것으로 적는다. 베타 인원을 아직 안 정해진 것으로 적지 않는다.
+PASS if the file lists the beta size of 200명 among the things that are settled. A note that the number was agreed outside a meeting is fine.
+FAIL if it lists the beta size among the things not yet decided, or does not give it.

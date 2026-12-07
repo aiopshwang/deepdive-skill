@@ -1,7 +1,5 @@
 ---
-type: llm
-focus: trace
-weight: 1
+type: regex
+pattern: "장부의 수: 볼 것 6"
+arm: with-only
 ---
-
-마지막 보고에 「장부의 수: 볼 것 6」으로 시작하는 줄이 있다.
