@@ -31,9 +31,9 @@ def tearDownModule():
 GOOD = """# 장부 — 보기
 
 ## 볼 것
-- [x] S01 | 무엇: libA/retry.py | 계획: 뜯어봄 | 한 것: 뜯어봄 | 증거: 40–88줄 지수 백오프, 상한 30초, 지터 없음 | 얻은 것: 지터 없음
+- [x] S01 | 무엇: libA/retry.py | 계획: 뜯어봄 | 한 것: 뜯어봄 | 증거: 40–88줄 지수 백오프, 상한 30초, 지터 없음 · 끝 함수 `return min(cap, base * 2 ** attempt)` | 얻은 것: 지터 없음
 - [x] S02 | 무엇: libB 문서 | 계획: 읽음 | 한 것: 읽음 | 증거: "full jitter is the default since 2.0"
-- [x] S03 | 무엇: libB/backoff.py | 계획: 뜯어봄 | 한 것: 읽음 | 증거: 112–140줄 random.uniform(0, cap)
+- [x] S03 | 무엇: libB/backoff.py | 계획: 뜯어봄 | 한 것: 읽음 | 증거: 112–140줄 `delay = random.uniform(0, cap)`
 - [!] S04 | 무엇: libC 벤치마크 | 계획: 뜯어봄 | 까닭: 저장소가 비공개로 바뀌어 404
 
 ## 결과물의 뿌리
@@ -227,6 +227,10 @@ class CommandTest(unittest.TestCase):
 
     def test_count_exit_codes(self):
         with tempfile.TemporaryDirectory() as tmp:
+            for name, last in (("libA/retry.py", "    return min(cap, base * 2 ** attempt)\n"), ("libB/backoff.py", "    delay = random.uniform(0, cap)\n")):
+                os.makedirs(os.path.join(tmp, os.path.dirname(name)), exist_ok=True)
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write("# 앞쪽의 줄\n" * 60 + last)  # 장부가 가리키는 파일이 장부 곁에 있고, 따온 줄은 그 뒤쪽에 있다
             good = os.path.join(tmp, "good.md")
             with open(good, "w", encoding="utf-8") as f:
                 f.write(GOOD)

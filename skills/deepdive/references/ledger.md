@@ -58,8 +58,9 @@ Five sections are machine-read. One item per line, fields separated by ` | `. Do
 - `[x]` needs `done` and `evidence`. `done` is the depth actually reached. If it was shallower than planned, write the shallower one.
 - `evidence` needs a copied sentence (in quotes) or a number (line, page, value). Without one, the tool flags the line.
 - `original` is where the saved original is, as a path from the ledger's folder. A text that continues over several pages is written with commas (`original: sources/S03.txt, sources/S04.txt`). If `what` is a file on this machine, that file is the original and nothing more is written.
+- A file on this machine named in `what` is held to the same rules as a saved original. It is compared as it is when you count: if it will change or move before then, save a copy under `sources/` and point `original` at it. A path to a file in `what` (a folder and a file name, such as `docs/plan.md`) with nothing behind it is flagged. To claim only part of a file, name the part (`what: libA/retry.py lines 40–88`); such a line is checked only for a quote or a number.
 - On a line with an original, the tool checks the quotes in the evidence (`"…"` · `` `…` `` · `「…」`, six characters or more) against it. Whitespace and line breaks may differ. Write a skipped stretch as `…`. A sentence that is not in the original is flagged.
-- To mark a line with `original` as `read` or `dissect`, it needs at least one quote, and one of them must be in the back half of the original. If you did not read to the end, mark it `skim`. An original shorter than 100 characters (not counting whitespace) is not asked for a back-half quote; such lines are counted in the count line as "too short to ask".
+- To mark a line with an original (in `original`, or a file named in `what`) as `read` or `dissect`, it needs at least one quote, and one of them must be in the back half of the original. If you did not read to the end, mark it `skim`. An original shorter than 100 characters (not counting whitespace) is not asked for a back-half quote; such lines are counted in the count line as "too short to ask".
 - A URL (`http…`) marked `read` or `dissect` with no `original` is flagged. For things that cannot be saved, such as something you can only see on a screen, write `original: none(reason)`. Such lines are counted apart as "read without an original".
 - No `[ ]` may be left before the report. Look at it, or change it to `[!]` and say why.
 
@@ -114,7 +115,7 @@ If there is nothing, write `- none`.
 | `pricing page: 3 columns, only the middle one has a 2px border, 24px between columns` | `looked at the screen` |
 | `page 12, figure 4: at n=40 the error bars overlap` | `consulted the paper` |
 
-There is one test. Someone else must be able to re-open that place and tell whether what is written is right or wrong. On a line without an original, the tool only looks for a quote or a number. On a line with an original, it also checks that the quoted sentences are in the original and that one comes from the back half. Whether the sentences were read correctly is for the second pair of eyes.
+There is one test. Someone else must be able to re-open that place and tell whether what is written is right or wrong. On a line without an original, the tool only looks for a quote or a number. On a line with an original, it also checks that the quoted sentences are in the original and that one comes from the back half. A file on this machine named in `what` is an original too. Whether the sentences were read correctly is for the second pair of eyes.
 
 When any line has an original, the count line gets a part like `checked against originals: 12 lines — 15 of 15 quotes found · quoted from the back half 8 / 8 · too short to ask 1`. "Quoted from the back half" counts only the lines marked `read` or `dissect` that were asked.
 
@@ -124,9 +125,9 @@ Request: "Compare these three retry libraries properly and tell me which one to 
 
 ```
 ## Sources
-- [x] S01 | what: libA/retry.py | plan: dissect | done: dissect | evidence: lines 40–88: exponential backoff, cap 30s, no jitter. Exceptions are accepted only as a tuple | got: no jitter, so concurrent retries bunch up
+- [x] S01 | what: libA/retry.py | plan: dissect | done: dissect | evidence: lines 40–88: exponential backoff, cap 30s, no jitter. Exceptions are accepted only as a tuple · the loop ends `return min(cap, base * 2 ** attempt)` | got: no jitter, so concurrent retries bunch up
 - [x] S02 | what: libB official docs, "Backoff" chapter | plan: read | done: read | evidence: "full jitter is the default since 2.0" · max_delay defaults to 60 in the settings table | got: jitter is the default
-- [x] S03 | what: libB/backoff.py | plan: dissect | done: read | evidence: lines 112–140 random.uniform(0, cap) | got: the docs and the code agree
+- [x] S03 | what: libB/backoff.py | plan: dissect | done: read | evidence: lines 112–140 `delay = random.uniform(0, cap)` | got: the docs and the code agree
 - [!] S04 | what: libC benchmark repository | plan: dissect | why: the repository went private, 404
 
 ## Roots

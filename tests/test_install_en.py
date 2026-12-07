@@ -3,8 +3,10 @@
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import string
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +21,12 @@ spec.loader.exec_module(install)
 
 def setUpModule():
     os.environ.pop("DEEPDIVE_LANG", None)
+
+
+def run_hook(command, prompt):
+    """Run a hook command as Claude Code runs a settings hook on macOS and Linux (sh -c), the message as JSON on stdin."""
+    return subprocess.run(["sh", "-c", command], input=json.dumps({"prompt": prompt}), capture_output=True,
+                          encoding="utf-8", timeout=60)
 
 
 class Base(unittest.TestCase):
@@ -82,8 +90,9 @@ class EnglishInstallTest(Base):
         self.assertIn("No hook is added for Codex", text)
         with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
             command = json.load(f)["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
-        self.assertIn("prompt_check.py", command)
-        self.assertNotIn("--lang", command)  # the English install lets the hook follow the language of each message
+        # the English install lets the hook follow the language of each message
+        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] Before working"))
+        self.assertTrue(run_hook(command, "두 라이브러리를 비교해 줘.").stdout.startswith("[deepdive] 일하기 전에"))
         code, text = self.run_main("--check")
         self.assertEqual(code, 1)  # Codex is not on yet
         with open(install.SNIPPETS["en"], encoding="utf-8") as src:
@@ -106,7 +115,11 @@ class EnglishInstallTest(Base):
         self.assertEqual(code, 0, text)
         self.assertEqual(self.edition(self.claude), "ko")
         self.assertIn("Claude Code: 링크했다: " + self.skill(self.claude), text)
-        self.assertIn("훅이 이미 있다", text)
+        self.assertIn("훅을 바꿨다", text)  # still one hook, now pinned to Korean like a fresh Korean install
+        with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
+            groups = json.load(f)["hooks"]["UserPromptSubmit"]
+        self.assertEqual(len(groups), 1, groups)
+        self.assertTrue(run_hook(groups[0]["hooks"][0]["command"], "Compare these two libraries.").stdout.startswith("[deepdive] 일하기 전에"))
         code, text = self.run_main()  # back to English
         self.assertEqual(self.edition(self.claude), "en")
         code, text = self.run_main("--uninstall")
@@ -119,7 +132,7 @@ class EnglishInstallTest(Base):
         code, text = self.run_main("--lang", "ko", "--hook")
         with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
             command = json.load(f)["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
-        self.assertTrue(command.endswith("prompt_check.py --lang ko"), command)
+        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] 일하기 전에"))
         self.assertIn("Claude Code: 스킬 있음 · 훅 있음 · 늘 켜기 글 없음 → 요청마다 켜짐", text)
 
     def test_language_can_come_from_the_environment(self):
@@ -225,6 +238,175 @@ class PluginCheckTest(Base):
         self.assertEqual(install.installed_edition(install.SOURCES["en"]), "en")
         self.assertEqual(install.installed_edition(install.SOURCES["ko"]), "ko")
         self.assertIsNone(install.installed_edition(os.path.join(self.tmp.name, "nowhere")))
+
+
+# Hooks of other tools, one of them a prompt_check.py of someone else's
+OTHERS = {
+    "hooks": {
+        "UserPromptSubmit": [
+            {"hooks": [{"type": "command", "timeout": 10, "command": "/opt/homebrew/bin/python3 /x/other-harness/hooks/user_prompt.py"}]},
+            {"hooks": [{"type": "command", "command": "/usr/bin/python3 /home/u/.claude/hooks/prompt_check.py"}]},
+        ],
+        "Stop": [{"hooks": [{"type": "command", "timeout": 10, "command": "/opt/homebrew/bin/python3 /x/other-harness/hooks/stop.py"}]}],
+    },
+}
+
+
+class MovedCloneTest(unittest.TestCase):
+    """The clone the installer ran from is moved or deleted afterwards.
+
+    Python exits 2 when it cannot open a script, and exit 2 from a UserPromptSubmit hook in the settings blocks the
+    prompt. The prompt must still go through, and running the installer from the new place must leave one hook that
+    works and a skill that loads.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.claude = os.path.join(self.tmp.name, "claude")
+        os.makedirs(self.claude)
+        self.settings = os.path.join(self.claude, "settings.json")
+        self.env = {"HOME": self.tmp.name, "CLAUDE_CONFIG_DIR": self.claude, "CODEX_HOME": os.path.join(self.tmp.name, "no-codex")}
+        self.old = os.path.join(self.tmp.name, "old clone")  # a space in the name, so the quoting is tried too
+        self.new = os.path.join(self.tmp.name, "new place")
+        for part in ("install.py", "always-on.md", "always-on.ko.md", os.path.join("hooks", "prompt_check.py")):
+            os.makedirs(os.path.dirname(os.path.join(self.old, part)), exist_ok=True)
+            shutil.copy2(os.path.join(ROOT, part), os.path.join(self.old, part))
+        for part in (os.path.join("skills", "deepdive"), os.path.join("ko", "skills", "deepdive")):
+            shutil.copytree(os.path.join(ROOT, part), os.path.join(self.old, part), ignore=shutil.ignore_patterns("__pycache__"))
+        self.loaded = 0
+
+    def installer(self, where, *argv):
+        """Run the install.py of a clone, as that clone (its own folder is where it installs from)."""
+        self.loaded += 1
+        spec = importlib.util.spec_from_file_location("install_clone_%d" % self.loaded, os.path.join(where, "install.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        lines = []
+        code = module.main(list(argv), env=self.env, out=lines.append)
+        return code, "\n".join(lines)
+
+    def commands(self):
+        with open(self.settings, encoding="utf-8") as f:
+            groups = json.load(f).get("hooks", {}).get("UserPromptSubmit", [])
+        return [h["command"] for g in groups for h in g["hooks"]]
+
+    def test_the_hook_lets_the_prompt_through_once_its_clone_is_gone(self):
+        code, text = self.installer(self.old, "--hook")
+        self.assertEqual(code, 0, text)
+        [command] = self.commands()
+        ran = run_hook(command, "Compare these two libraries.")
+        self.assertEqual((ran.returncode, ran.stdout[:10]), (0, "[deepdive]"), ran.stderr)
+        shutil.move(self.old, self.new)
+        ran = run_hook(command, "Compare these two libraries.")
+        self.assertEqual((ran.returncode, ran.stdout), (0, ""), ran.stderr)  # exit 2 here would block every prompt
+
+    def test_installing_again_from_the_new_place_leaves_one_hook_that_runs(self):
+        self.installer(self.old, "--hook")
+        shutil.move(self.old, self.new)
+        self.installer(self.new, "--hook")
+        commands = self.commands()
+        self.assertEqual(len(commands), 1, commands)
+        self.assertIn(os.path.join(self.new, "hooks", "prompt_check.py"), commands[0])
+        ran = run_hook(commands[0], "Compare these two libraries.")
+        self.assertEqual((ran.returncode, ran.stdout[:10]), (0, "[deepdive]"), ran.stderr)
+
+    def test_installing_again_from_the_new_place_relinks_the_skill(self):
+        self.installer(self.old)
+        shutil.move(self.old, self.new)
+        code, text = self.installer(self.new)
+        self.assertEqual(code, 0, text)
+        placed = os.path.join(self.claude, "skills", "deepdive", "SKILL.md")
+        self.assertTrue(os.path.isfile(placed), text)
+        self.assertTrue(os.path.samefile(placed, os.path.join(self.new, "skills", "deepdive", "SKILL.md")))
+
+    def test_uninstall_from_the_new_place_takes_out_the_old_hook_and_keeps_the_others(self):
+        with open(self.settings, "w", encoding="utf-8") as f:
+            json.dump(OTHERS, f)
+        self.installer(self.old, "--hook")
+        shutil.move(self.old, self.new)
+        code, text = self.installer(self.new, "--uninstall")
+        with open(self.settings, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), OTHERS, text)
+
+    def test_a_hook_of_version_0_1_0_from_a_clone_without_deepdive_in_its_path_is_replaced(self):
+        python = shutil.which("python3") or sys.executable
+        script = os.path.join(self.old, "hooks", "prompt_check.py")
+        self.assertNotIn("deepdive", script.lower())
+        with open(self.settings, "w", encoding="utf-8") as f:
+            json.dump({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "%s %s" % (shlex.quote(python), shlex.quote(script)), "timeout": 5}]}]}}, f)
+        self.installer(self.old, "--hook")
+        commands = self.commands()
+        self.assertEqual(len(commands), 1, commands)
+        self.assertTrue(commands[0].startswith("DEEPDIVE_HOOK="), commands)
+
+    def test_check_names_the_script_a_hook_has_lost(self):
+        self.installer(self.old, "--hook")
+        shutil.move(self.old, self.new)
+        code, text = self.installer(self.new, "--check")
+        self.assertEqual(code, 1, text)
+        self.assertIn("hook runs a file that is gone (%s)" % os.path.join(self.old, "hooks", "prompt_check.py"), text)
+        self.assertIn("Run python3 install.py --hook again from where deepdive is now", text)
+
+
+class CheckHookTest(Base):
+    """`--check` must name a hook of ours that cannot run, whatever else turns the skill on."""
+
+    def settings_with(self, command):
+        with open(os.path.join(self.claude, "settings.json"), "w", encoding="utf-8") as f:
+            json.dump({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": command, "timeout": 5}]}]}}, f)
+
+    def check(self):
+        return self.run_main("--check", env=dict(self.env, CODEX_HOME=os.path.join(self.tmp.name, "no-codex")))
+
+    def test_a_dead_hook_of_version_0_1_0_is_named_even_with_the_plugin(self):
+        self.settings_with("/usr/bin/python3 /gone/deepdive-skill/hooks/prompt_check.py")
+        PluginCheckTest.claude_plugin(self)
+        code, text = self.check()
+        self.assertEqual(code, 1, text)
+        self.assertIn("/gone/deepdive-skill/hooks/prompt_check.py", text)
+        self.assertIn("blocks every prompt", text)
+        self.assertIn("→ NOT on for every request", text)
+
+    def test_a_dead_hook_is_a_to_do_even_when_the_text_is_pasted(self):
+        self.run_main()
+        with open(install.SNIPPETS["en"], encoding="utf-8") as src:
+            self.paste(os.path.join(self.claude, "CLAUDE.md"), src.read())
+        self.settings_with('DEEPDIVE_HOOK=/gone/deepdive-skill/hooks/prompt_check.py; [ -f "$DEEPDIVE_HOOK" ] && /usr/bin/python3 "$DEEPDIVE_HOOK" || true')
+        code, text = self.check()
+        self.assertEqual(code, 1, text)
+        self.assertIn("Run python3 install.py --hook again from where deepdive is now", text)
+        self.assertIn("→ ON for every request", text)  # the pasted text turns it on; the dead hook is a leftover
+        self.assertNotIn("as it stands, the skill is not on", text)
+
+    def test_a_hook_whose_python_is_gone_is_named(self):
+        self.run_main()
+        self.settings_with('DEEPDIVE_HOOK=%s; [ -f "$DEEPDIVE_HOOK" ] && /gone/bin/python3 "$DEEPDIVE_HOOK" || true' % install.HOOK_FILE)
+        code, text = self.check()
+        self.assertEqual(code, 1, text)
+        self.assertIn("hook runs a file that is gone (/gone/bin/python3)", text)
+
+    def test_a_working_hook_of_version_0_1_0_gets_a_note_to_update_it(self):
+        self.run_main()
+        self.settings_with("%s %s" % (shlex.quote(sys.executable), shlex.quote(install.HOOK_FILE)))
+        code, text = self.check()
+        self.assertIn("Claude Code: skill installed · hook on", text)
+        self.assertIn("the form version 0.1.0 wrote", text)
+
+    def test_a_copy_placed_from_another_clone_is_left_alone(self):
+        """A copy carries our marker too, but it may be someone else's, committed to a project. Only links into a
+        place that has moved are taken as ours."""
+        dst = self.skill(self.claude)
+        os.makedirs(dst)
+        with open(os.path.join(dst, "SKILL.md"), "w", encoding="utf-8") as f:
+            f.write("a teammate's copy\n")
+        with open(os.path.join(dst, install.MARKER), "w", encoding="utf-8") as f:
+            f.write("/home/teammate/deepdive-skill/skills/deepdive\n")
+        code, text = self.run_main()
+        self.assertEqual(code, 1, text)
+        code, text = self.run_main("--uninstall")
+        with open(os.path.join(dst, "SKILL.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "a teammate's copy\n")
 
 
 class TableTest(unittest.TestCase):

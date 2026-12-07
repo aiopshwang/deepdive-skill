@@ -99,7 +99,7 @@ git clone https://github.com/aiopshwang/deepdive-skill
 python3 deepdive-skill/install.py --hook
 ```
 
-It links the skill into `~/.claude/skills` and `~/.codex/skills`, adds the hook to Claude Code's settings (keeping a backup, and leaving your other hooks alone), and never edits `CLAUDE.md` or `AGENTS.md`. `--dry-run` shows what it would do, `--project <dir>` installs into one project, `--uninstall` removes exactly what it added.
+It links the skill into `~/.claude/skills` and `~/.codex/skills`, adds the hook to Claude Code's settings (keeping a backup, and leaving your other hooks alone), and never edits `CLAUDE.md` or `AGENTS.md`. `--dry-run` shows what it would do, `--project <dir>` installs into one project, `--uninstall` removes exactly what it added. If you move or delete the clone, the hook turns itself off rather than failing every prompt; run `install.py --hook` again from the new place to move the links and the hook there.
 
 ### Korean edition · 한국어판
 
@@ -192,10 +192,10 @@ This is v0.1.0, an early release. In the spirit of the skill:
 
 | Verified | Not verified yet |
 |---|---|
-| 159 unit tests on Python 3.9 and 3.14 (tool, installer, hook, benchmark tools): 153 pass in our sandbox and 6 are skipped because it forbids files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents`; all 159 pass in a copy with those names changed | A plugin install from GitHub in a live Claude Code session |
+| 186 unit tests (tool, installer, hook, benchmark tools) pass on Python 3.9, 3.11, 3.13 and 3.14. A few create files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` and skip themselves in a sandbox that forbids those names | A plugin install from GitHub in a live Claude Code session |
 | `claude plugin validate` passes for the marketplace and both plugins (Claude Code 2.1.325) | Any live Codex session |
 | Codex CLI 0.153.4 adds the marketplace and installs the plugin (tested with a scratch `CODEX_HOME`) | `npx skills add aiopshwang/deepdive-skill` (the layout follows the convention; we have not run it) |
-| The installer and the hook, against scratch config folders | The hook firing in a live session |
+| The installer and the hook, against scratch config folders; the hook `install.py --hook` adds, in live `claude -p` sessions (Claude Code 2.1.325) | The plugin's hook firing in a live session |
 | The benchmark above: three runs, with the skill's text put into the request | Whether an installed skill fires as reliably as the injected text; variance; other models |
 | The English edition is a translation of the Korean one, held to it by tests | A benchmark run of the English edition (the runs above used the Korean edition) |
 

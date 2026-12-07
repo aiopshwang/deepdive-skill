@@ -70,7 +70,8 @@ ROW = re.compile(r"^\s*[-*]\s+([^\s|\[]+)\s*\|(.*)$")
 BULLET = re.compile(r"^\s*[-*]\s+(.*\S)\s*$")
 WEB = re.compile(r"^https?://", re.I)
 
-MAX_BYTES = 5 * 1024 * 1024
+MAX_BYTES = 5 * 1024 * 1024  # the most `fetch` downloads
+MAX_TEXT = 64 * 1024 * 1024  # an original is read whole up to this size; a bigger one is not checked
 AGENT = "Mozilla/5.0 (compatible; deepdive-ledger)"
 
 TEMPLATE = {
@@ -99,7 +100,8 @@ TEMPLATE = {
      - [ ] S01 | 무엇: <주소나 경로> | 계획: 훑음 · 읽음 · 뜯어봄 가운데 하나
      - [x] S01 | 무엇: … | 계획: 읽음 | 원문: sources/S01.txt | 한 것: 읽음 | 증거: 「원문의 문장을 글자 그대로」 | 얻은 것: …
      - [!] S01 | 무엇: … | 계획: 읽음 | 까닭: <못 본 까닭>
-     원문이 있는 줄은 도구가 따온 문장을 원문과 맞댄다. 읽음 · 뜯어봄이면 원문의 뒤쪽 절반에서도 하나 옮긴다.
+     원문이 있는 줄은 도구가 따온 문장을 원문과 맞댄다. 무엇이 이 컴퓨터의 파일이면 그 파일이 원문이다.
+     읽음 · 뜯어봄이면 원문의 뒤쪽 절반에서도 하나 옮긴다.
      여러 줄은 `ledger.py fill <이 장부>` 에 `S01 | 읽음 | 「따온 문장」 | 얻은 것` 꼴로 한꺼번에 넘겨 채운다. -->
 
 ## 진짜의 조건
@@ -156,7 +158,8 @@ TEMPLATE = {
      - [ ] S01 | what: <url or path> | plan: skim · read · dissect (pick one)
      - [x] S01 | what: … | plan: read | original: sources/S01.txt | done: read | evidence: "a sentence copied verbatim from the original" | got: …
      - [!] S01 | what: … | plan: read | why: <why it could not be seen>
-     Lines with an original are checked by the tool: every quote must exist in it. For read · dissect, one quote must come from the back half.
+     Lines with an original are checked by the tool: every quote must exist in it. A file on this machine named in `what` is its own original.
+     For read · dissect, one quote must come from the back half.
      Fill many lines at once: pipe `S01 | read | "verbatim quote" | what you got` lines into `ledger.py fill <this ledger>`. -->
 
 ## Conditions
@@ -213,6 +216,8 @@ MSG = {
         "url_no_orig": "{id}: 주소를 {done}(으)로 적었는데 받아 둔 원문이 없다. `ledger.py fetch` 로 받아 두거나, 받을 수 없는 것이면 `원문: 없음(까닭)` 을 적는다",
         "quote_missing": "{id}: 따온 문장이 원문에 없다: 「{q}」. 글자 그대로 옮긴다. 다른 자료의 말이면 그 자료의 줄에 적는다",
         "need_quote": "{id}: 원문을 받아 둔 줄이다. 증거에 원문의 문장을 글자 그대로 하나 이상 옮긴다(따옴표)",
+        "need_quote_file": "{id}: 「무엇」이 이 컴퓨터의 파일이라 그 파일이 원문이다. 증거에 그 파일의 문장을 글자 그대로 하나 이상 옮긴다(따옴표)",
+        "file_missing": "{id}: 「무엇」이 파일 경로로 보이는데 그런 파일이 없다: {path}. 옮겼으면 경로를 고친다. 이 컴퓨터의 파일이 아니면 주소를 적거나, 무엇인지 말로 적는다",
         "front_only": "{id}: 따온 곳이 모두 원문의 앞쪽에 있다(가장 뒤가 {pct}% 자리). 끝까지 읽었으면 뒤쪽 절반에서도 하나 옮기고, 아니면 「한 것」을 훑음으로 고친다",
         "s_label": "장부의 수: ",
         "s_head": "볼 것 {total} — 뜯어봄 {dissect} · 읽음 {read} · 훑음 {skim} · 못 봄 {missed} · 아직 {pending}",
@@ -273,6 +278,8 @@ MSG = {
         "url_no_orig": "{id}: marked `{done}` for a URL, but no original was saved. Save it with `ledger.py fetch`, or if it cannot be saved write `original: none(reason)`",
         "quote_missing": "{id}: quote not found in the original: \"{q}\". Copy it verbatim. If it comes from another source, put it on that source's line",
         "need_quote": "{id}: this line has a saved original. Put at least one sentence copied verbatim from it in the evidence (in quotes)",
+        "need_quote_file": "{id}: `what` is a file on this machine, so that file is the original. Put at least one sentence copied verbatim from it in the evidence (in quotes)",
+        "file_missing": "{id}: `what` looks like a file path, but there is no such file: {path}. If it moved, fix the path. If it is not a file on this machine, write its web address, or say in words what it is",
         "front_only": "{id}: every quote is from the front of the original (the furthest ends at {pct}%). If you read to the end, add one from the back half; if not, change `done` to skim",
         "s_label": "Ledger: ",
         "s_head": "{total} {sources} — {dissect} dissected · {read} read · {skim} skimmed · {missed} missed · {pending} pending",
@@ -425,41 +432,71 @@ def quotes_in(value):
 
 
 def load_text(path):
-    """Read a text file: ("ok", text) · ("missing", None) · ("binary", None)."""
+    """Read a text file whole: ("ok", text) · ("missing", None) · ("binary", None) · ("big", None)."""
     try:
         with open(path, "rb") as f:
-            data = f.read(MAX_BYTES + 1)
+            data = f.read(MAX_TEXT + 1)
     except OSError:
         return "missing", None
+    if len(data) > MAX_TEXT:
+        return "big", None
     if b"\x00" in data[:4096]:
         return "binary", None
     return "ok", data.decode("utf-8", "replace")
 
 
+def bare(what):
+    """`what` without surrounding space, and without a pair of backticks around it (`src/app.py` is a path written as code)."""
+    w = what.strip()
+    if len(w) > 2 and w[0] == w[-1] == "`":
+        w = w[1:-1].strip()
+    return w
+
+
+def local_candidates(what, base):
+    """Where `what` may be on this machine: as written (from the current folder), from the ledger's folder, and from
+    the folder that holds .deepdive/ (two up from the ledger's folder)."""
+    what = os.path.expanduser(bare(what))
+    if not what or "://" in what or len(what) > 300:
+        return []
+    return [what] if os.path.isabs(what) else [what, os.path.join(base, what), os.path.join(base, "..", "..", what)]
+
+
 def local_file(what, base):
     """If `what` names a file on this machine, return its path: that file is the line's own original."""
-    what = what.strip()
-    if not what or "://" in what or len(what) > 300:
-        return None
-    candidates = [what] if os.path.isabs(what) else [what, os.path.join(base, what), os.path.join(base, "..", "..", what)]
-    for c in candidates:
+    for c in local_candidates(what, base):
         if os.path.isfile(c):
             return c
     return None
 
 
+# What a path to a file has: a folder separator and a file extension. What it does not have: spaces, patterns, quotes,
+# or a line reference at the end (file.py:40, :40–88, :40~88, :L40, :40,88, #L40-L88), which names a part of a file.
+NOT_A_PATH = re.compile(r"[*?\[\]{}<>|\"'`「」『』]")
+LINE_REF = re.compile(r"(?::L?\d|#L?\d)[^/\\]*$")
+EXTENSION = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,7}$")
+
+
+def looks_like_path(what):
+    """Is `what` nothing but a path to a file? Then a missing file is flagged. Names such as Node.js, net/http, TCP/IP
+    or README.md alone are not taken for paths: they could be anything."""
+    w = bare(what)
+    if not w or "://" in w or any(ch.isspace() for ch in w) or NOT_A_PATH.search(w) or LINE_REF.search(w):
+        return False
+    return ("/" in w or "\\" in w) and bool(EXTENSION.search(w))
+
+
 def check_line(ident, f, done, base, stats, problems, lang):
-    """Check the evidence of one seen line against that line's original."""
+    """Check the evidence of one seen line against that line's original: the saved one named in `original`, or the
+    file on this machine named in `what`. Both are held to the same rules."""
     what = f.get("무엇", "")
     origin = f.get("원문", "").strip()
-    declared = False
-    text = None
     if origin.lower().startswith(("없음", "none")):
         if done in DEEP:
             stats["no_origin"] += 1
         return
     if origin:
-        declared = True
+        need = "need_quote"
         if base is None:
             return
         texts = []
@@ -479,10 +516,13 @@ def check_line(ident, f, done, base, stats, problems, lang):
             return
         path = local_file(what, base)
         if not path:
+            if looks_like_path(what) and not any(os.path.exists(c) for c in local_candidates(what, base)):
+                problems.append(say(lang, "file_missing", id=ident, path=bare(what)))
             return
         status, text = load_text(path)
         if status != "ok":
             return
+        need = "need_quote_file"
 
     hay = squash(text)
     quotes = quotes_in(f.get("증거", ""))
@@ -499,10 +539,10 @@ def check_line(ident, f, done, base, stats, problems, lang):
         else:
             stats["quote_ok"] += 1
             furthest = max(furthest, (at + len(needle)) / float(max(1, len(hay))))
-    if not declared or done not in DEEP:
+    if done not in DEEP:
         return
     if not quotes:
-        problems.append(say(lang, "need_quote", id=ident))
+        problems.append(say(lang, need, id=ident))
         return
     if len(hay) < MIN_ORIGINAL:
         stats["tail_short"] += 1

@@ -99,7 +99,7 @@ git clone https://github.com/aiopshwang/deepdive-skill
 python3 deepdive-skill/install.py --lang ko --hook
 ```
 
-스킬을 `~/.claude/skills` 와 `~/.codex/skills` 에 링크로 놓고, Claude Code 설정에 훅을 넣습니다. 설정은 바꾸기 전에 한 번 떠 두고, 이미 있는 다른 훅은 건드리지 않습니다. `CLAUDE.md` · `AGENTS.md` 는 고치지 않습니다. `--dry-run` 은 무엇을 할지만 보이고, `--project <폴더>` 는 그 프로젝트에만 깔고, `--uninstall` 은 넣은 것만 걷습니다.
+스킬을 `~/.claude/skills` 와 `~/.codex/skills` 에 링크로 놓고, Claude Code 설정에 훅을 넣습니다. 설정은 바꾸기 전에 한 번 떠 두고, 이미 있는 다른 훅은 건드리지 않습니다. `CLAUDE.md` · `AGENTS.md` 는 고치지 않습니다. `--dry-run` 은 무엇을 할지만 보이고, `--project <폴더>` 는 그 프로젝트에만 깔고, `--uninstall` 은 넣은 것만 걷습니다. 클론을 옮기거나 지우면 훅은 프롬프트를 막지 않고 저절로 꺼집니다. 새 자리에서 `--hook` 을 붙여 다시 돌리면 링크와 훅이 그 자리로 옮겨집니다.
 
 다른 설정 폴더를 쓰는 세션에는 `CLAUDE_CONFIG_DIR=<그 폴더>` 를 앞에 붙여 따로 깝니다.
 
@@ -170,10 +170,10 @@ v0.1.0, 첫 공개판입니다. 이 스킬이 하라는 대로 적습니다.
 
 | 확인한 것 | 아직 확인하지 못한 것 |
 |---|---|
-| 시험 159개를 파이썬 3.9 와 3.14 에서 돌림 (장부 도구 · 까는 스크립트 · 훅 · 시험장의 도구). 저희 울타리에서는 153개 통과 · 6개 건너뜀(`CLAUDE.md` · `AGENTS.md` · `.claude` · `.agents` 라는 이름을 만들지 못하게 함). 그 이름만 바꾼 사본에서는 159개 모두 통과 | 깃허브에서 플러그인으로 깔아 실제 Claude Code 세션에서 돌리기 |
+| 시험 186개가 파이썬 3.9 · 3.11 · 3.13 · 3.14 에서 모두 통과 (장부 도구 · 까는 스크립트 · 훅 · 시험장의 도구). `CLAUDE.md` · `AGENTS.md` · `.claude` · `.agents` 라는 이름을 만드는 몇 개는, 그 이름을 막는 울타리에서는 저절로 건너뜀 | 깃허브에서 플러그인으로 깔아 실제 Claude Code 세션에서 돌리기 |
 | `claude plugin validate` 가 장터와 두 플러그인을 통과시킴 (Claude Code 2.1.325) | 실제 Codex 세션 |
 | Codex CLI 0.153.4 가 장터를 받아들이고 플러그인을 깖 (임시 `CODEX_HOME` 에서 확인) | `npx skills add aiopshwang/deepdive-skill` (꼴은 관례를 따랐지만 돌려 보지 못함) |
-| 까는 스크립트와 훅을 임시 설정 폴더에 대고 확인 | 실제 세션에서 훅이 도는 것 |
+| 까는 스크립트와 훅을 임시 설정 폴더에 대고 확인. `install.py --hook` 이 넣는 훅은 실제 `claude -p` 세션(Claude Code 2.1.325)에서도 확인 | 플러그인의 훅이 실제 세션에서 도는 것 |
 | 위의 시험: 세 판, 스킬의 글을 요청에 넣어 준 것 | 깐 스킬이 그만큼 잘 켜지는지 · 우연의 몫 · 다른 모델 |
 | 영어판은 한국어판을 옮긴 것이고, 시험이 둘을 맞대 지킴 | 영어판으로 돌린 시험 (위의 시험은 한국어판으로 돌림) |
 

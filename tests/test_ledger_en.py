@@ -182,6 +182,20 @@ class QuoteTest(unittest.TestCase):
         self.assertEqual(r["problems"], [])
         self.assertIn("read without an original 1", ledger.summary(r))
 
+    def test_a_file_on_this_machine_read_without_a_quote_is_flagged(self):
+        path = os.path.join(self.dir, "notes.md")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(ORIGINAL)
+        r = ledger.analyze(HEAD + "- [x] S01 | what: %s | plan: read | done: read | evidence: lines 3-5 repeat the middle line\n" % path + ROOTED, self.dir)
+        self.assertEqual(len(r["problems"]), 1)
+        self.assertTrue(r["problems"][0].startswith("S01: `what` is a file on this machine, so that file is the original."), r["problems"])
+
+    def test_a_file_path_with_no_file_behind_it_is_flagged(self):
+        r = ledger.analyze(HEAD + "- [x] S01 | what: gone/notes.md | plan: skim | done: skim | evidence: lines 3-5\n" + ROOTED, self.dir)
+        own = [p for p in r["problems"] if p.startswith("S01:")]  # the root line is flagged on its own: S01 is a skim
+        self.assertEqual(len(own), 1, r["problems"])
+        self.assertTrue(own[0].startswith("S01: `what` looks like a file path, but there is no such file: gone/notes.md."), own)
+
     def test_missing_original_file(self):
         r = self.check('"The last paragraph sits at the very end."', origin="sources/none.txt")
         self.assertEqual(r["problems"], ["S01: cannot open the original sources/none.txt"])

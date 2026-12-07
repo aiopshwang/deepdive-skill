@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 
@@ -171,20 +172,89 @@ class QuoteTest(Folder):
         self.assertEqual(r["no_origin"], 1)
         self.assertIn("원문 없이 읽음 1", ledger.summary(r))
 
-    def test_a_local_file_named_in_what_is_its_own_original(self):
-        self.put("notes.md", ORIGINAL)
-        path = os.path.join(self.dir, "notes.md")
-        r = self.check("- [x] S01 | 무엇: %s | 계획: 읽음 | 한 것: 읽음 | 증거: 「원문에 없는 문장을 적었다」" % path)
-        self.assertEqual(len(r["problems"]), 1)
-        self.assertIn("따온 문장이 원문에 없다", r["problems"][0])
-        r = self.check("- [x] S01 | 무엇: %s | 계획: 읽음 | 한 것: 읽음 | 증거: 40–42줄에 가운데 줄이 되풀이된다" % path)
-        self.assertEqual(r["problems"], [])
-        self.assertEqual((r["orig_lines"], r["quote_total"]), (1, 0))
-
     def test_without_a_folder_nothing_is_opened(self):
         r = ledger.analyze(HEAD + self.line("「어디에도 없는 문장이다 정말로」") + "\n" + ROOTED)
         self.assertEqual(r["problems"], [])
         self.assertEqual(r["orig_lines"], 0)
+
+
+class LocalFileTest(Folder):
+    """`무엇` 이 이 컴퓨터의 파일이면 그 파일이 원문이다. 받아 둔 원문과 같은 잣대로 맞댄다."""
+
+    def setUp(self):
+        Folder.setUp(self)
+        self.put("notes.md", ORIGINAL)
+        self.path = os.path.join(self.dir, "notes.md")
+
+    def line(self, evidence, done="읽음", what=None):
+        return "- [x] S01 | 무엇: %s | 계획: 읽음 | 한 것: %s | 증거: %s" % (self.path if what is None else what, done, evidence)
+
+    def flags(self, r):
+        """Only this line's own flags: the shared root line is flagged on its own when S01 is a skim."""
+        return [p for p in r["problems"] if p.startswith("S01:")]
+
+    def test_a_quote_that_is_not_in_the_file_is_flagged(self):
+        r = self.check(self.line("「원문에 없는 문장을 적었다」"))
+        self.assertEqual(len(self.flags(r)), 1)
+        self.assertIn("따온 문장이 원문에 없다", self.flags(r)[0])
+
+    def test_read_without_a_quote_is_flagged(self):
+        r = self.check(self.line("40–42줄에 가운데 줄이 되풀이된다"))
+        self.assertEqual(len(self.flags(r)), 1)
+        self.assertIn("글자 그대로 하나 이상", self.flags(r)[0])
+
+    def test_read_with_quotes_only_from_the_front_is_flagged(self):
+        r = self.check(self.line("「첫 문단이다. 앞쪽의 말은 여기 있다.」"))
+        self.assertEqual(len(self.flags(r)), 1)
+        self.assertIn("앞쪽에 있다", self.flags(r)[0])
+        self.assertIn("뒤쪽까지 따온 줄 0 / 1", ledger.summary(r))
+
+    def test_read_with_a_quote_from_the_back_passes_and_is_counted(self):
+        r = self.check(self.line("「끝 문단이다. 뒤쪽의 말은 여기 있다.」", what="notes.md"))
+        self.assertEqual(self.flags(r), [])
+        self.assertEqual((r["orig_lines"], r["tail_ok"], r["tail_need"]), (1, 1, 1))
+
+    def test_skim_needs_no_quote(self):
+        r = self.check(self.line("40–42줄에 가운데 줄이 되풀이된다", done="훑음"))
+        self.assertEqual(self.flags(r), [])
+
+    def test_a_path_with_no_file_behind_it_is_flagged(self):
+        gone = os.path.join(self.dir, "gone", "notes.md")
+        for what, shown in (("gone/notes.md", "gone/notes.md"), (gone, gone), ("`gone/notes.md`", "gone/notes.md")):
+            r = self.check(self.line("40–42줄", done="훑음", what=what))
+            self.assertEqual(len(self.flags(r)), 1, what)
+            self.assertIn("그런 파일이 없다: " + shown, self.flags(r)[0])
+
+    def test_words_names_addresses_folders_patterns_and_line_ranges_are_not_taken_for_missing_files(self):
+        os.makedirs(os.path.join(self.dir, "notes-folder"))
+        for what in ("libB 공식 문서 「Backoff」 장", "https://docs.example/a", "notes-folder/", "tests/*.py", "v2.0", "gone.md",
+                     "Node.js", "os.path", "net/http", "lodash/fp", "@scope/pkg", "TCP/IP", "github.com/foo/bar", "example.com",
+                     "src/gone.md:40-42", "src/gone.md:40–88", "src/gone.md:40~88", "src/gone.md:L40", "src/gone.md:40,88", "src/gone.md#L40-L88"):
+            r = self.check(self.line("40–42줄", done="훑음", what=what))
+            self.assertEqual(self.flags(r), [], what)
+
+    def test_a_path_in_backticks_is_still_a_path(self):
+        r = self.check(self.line("40–42줄에 가운데 줄이 되풀이된다", what="`notes.md`"))
+        self.assertEqual(len(self.flags(r)), 1)
+        self.assertIn("글자 그대로 하나 이상", self.flags(r)[0])
+
+    def test_a_file_over_five_megabytes_is_read_to_the_end(self):
+        self.put("big.log", "가운데 줄이다. 길이를 채운다.\n" * 160000 + "끝 문단이다. 뒤쪽의 말은 여기 있다.\n")
+        self.assertGreater(os.path.getsize(os.path.join(self.dir, "big.log")), 5 * 1024 * 1024)
+        r = self.check(self.line("「끝 문단이다. 뒤쪽의 말은 여기 있다.」", what="big.log"))
+        self.assertEqual(self.flags(r), [])
+        self.assertEqual(r["tail_ok"], 1)
+
+    def test_a_path_from_the_home_folder_is_opened(self):
+        with mock.patch.dict(os.environ, {"HOME": self.dir}):
+            r = self.check(self.line("「끝 문단이다. 뒤쪽의 말은 여기 있다.」", what="~/notes.md"))
+        self.assertEqual(self.flags(r), [])
+        self.assertEqual(r["tail_ok"], 1)
+
+    def test_a_saved_original_stands_in_for_a_file_that_moved(self):
+        self.put("sources/S01.txt", ORIGINAL)
+        r = self.check("- [x] S01 | 무엇: gone/notes.md | 계획: 읽음 | 원문: sources/S01.txt | 한 것: 읽음 | 증거: 「끝 문단이다. 뒤쪽의 말은 여기 있다.」")
+        self.assertEqual(self.flags(r), [])
 
 
 class ClashTest(unittest.TestCase):

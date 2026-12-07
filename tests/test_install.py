@@ -34,6 +34,9 @@ HARNESS_LIKE = {
     },
 }
 
+# 앞 판(0.1.0)이 넣은 꼴의 훅: 그 뒤 옮겨진 클론을 가리킨다
+EARLIER = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "/usr/bin/python3 /old/place/deepdive-skill/hooks/prompt_check.py --lang ko", "timeout": 5}]}]}}
+
 
 class InstallTest(unittest.TestCase):
     def setUp(self):
@@ -330,6 +333,35 @@ class HookTest(unittest.TestCase):
         self.run_main("--hook")
         self.assertEqual(self.run_main("--uninstall"), 0)
         self.assertEqual(json.loads(self.read()), {})
+
+    def test_hook_from_an_earlier_version_at_another_place_is_replaced(self):
+        """앞 판은 python 과 클론의 스크립트만 적었다. 클론을 옮긴 뒤 새 자리에서 다시 깔면 그 훅이 남아 프롬프트를 막았다."""
+        self.write(EARLIER)
+        self.assertEqual(self.run_main("--hook"), 0)
+        commands = [h["command"] for g in json.loads(self.read())["hooks"]["UserPromptSubmit"] for h in g["hooks"]]
+        self.assertEqual(len(commands), 1, commands)
+        self.assertIn(install.HOOK_FILE, commands[0])
+        self.assertTrue(any("바꿨다" in line for line in self.lines), self.lines)
+
+    def test_uninstall_takes_out_a_hook_from_an_earlier_version_at_another_place(self):
+        self.write(EARLIER)
+        self.assertEqual(self.run_main("--uninstall"), 0)
+        self.assertEqual(json.loads(self.read()), {})
+
+    def test_someone_elses_prompt_check_hook_is_left_alone(self):
+        theirs = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "/usr/bin/python3 /home/u/.claude/hooks/prompt_check.py"}]},
+                                                 {"hooks": [{"type": "command", "command": "/usr/bin/python3 /x/deepdive-tools/hooks/stop.py"}]}]}}
+        self.write(theirs)
+        self.run_main("--hook")
+        self.assertEqual(self.run_main("--uninstall"), 0)
+        self.assertEqual(json.loads(self.read()), theirs)
+
+    def test_a_wrapper_of_ones_own_that_calls_our_script_is_left_alone(self):
+        wrapper = "/usr/bin/python3 %s; ./mine.sh" % install.HOOK_FILE
+        self.write({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": wrapper}]}]}})
+        self.assertEqual(self.run_main("--hook"), 0)
+        commands = [h["command"] for g in json.loads(self.read())["hooks"]["UserPromptSubmit"] for h in g["hooks"]]
+        self.assertIn(wrapper, commands)
 
     def test_no_hook_flag_means_no_settings_change(self):
         self.write(HARNESS_LIKE)
