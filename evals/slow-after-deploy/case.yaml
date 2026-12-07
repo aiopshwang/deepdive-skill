@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: slow-after-deploy
+expected_outcome: |
+  배포 기록은 쿼리 빌더를 의심하지만, 로그를 끝까지 보면 배포(14:00) 뒤 40분 동안은 빨랐고
+  14:42 에 설정을 다시 읽으면서 캐시가 꺼진 때부터 느려졌다. 쿼리 한 건의 시간은 그대로다.
+  원인은 config/overrides/prod.yaml 의 cache.enabled: false 다. 느린 쿼리 경고가 는 것은
+  DB 로 가는 요청이 늘어서이지 쿼리가 느려져서가 아니다.
+context:
+  scaffold_script: place-files.sh

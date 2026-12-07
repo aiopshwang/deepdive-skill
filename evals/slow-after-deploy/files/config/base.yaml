@@ -1,0 +1,11 @@
+service:
+  name: order-lookup
+  port: 8080
+db:
+  pool: 20
+  slow_query_ms: 500
+cache:
+  enabled: true
+  ttl_seconds: 300
+log:
+  level: info
