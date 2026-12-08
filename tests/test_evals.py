@@ -49,6 +49,40 @@ class EveryCaseTest(unittest.TestCase):
                 if "깊이 점검" in head or "Depth check" in head or "장부의 수" in head or ('".deepdive/**/ledger.md"' in head and "exists: false" not in head):
                     self.assertIn("arm: with-only", head, (case, name))
 
+    def test_the_plan_indicator_reads_a_plan_and_only_a_plan(self):
+        """Every copy of the plan-before-first-tool pattern is the same, and it is tried on short stream-json traces."""
+        import json
+
+        paths = [os.path.join(case, "graders", name) for case in cases()
+                 for name in os.listdir(os.path.join(EVALS, case, "graders")) if name.endswith("plan-before-first-tool.md")]
+        self.assertGreaterEqual(len(paths), 5)
+        patterns = {json.loads(re.search(r'^pattern: (".*")$', front(read(*p.split(os.sep))), re.M).group(1)) for p in paths}
+        self.assertEqual(len(patterns), 1)
+        pattern = re.compile(patterns.pop())
+
+        def trace(*events):
+            out = []
+            for kind, value in events:
+                block = {"type": "text", "text": value} if kind == "text" else {"type": "tool_use", "name": value, "input": {}}
+                out.append(json.dumps({"type": "assistant", "message": {"content": [block]}}, ensure_ascii=False, separators=(",", ":")))
+            return "\n".join(out)
+
+        plans = [
+            "깊이 점검: 자료 → 깊게\n\n- 열어 볼 것: 폴더의 파일 전부\n- 낼 것: 요약",
+            "깊이 점검: 자료(회의 메모 6개) · 품질 말(「잘」) → 깊게. 볼 것은 여섯 파일 전체입니다.",
+            "깊이 점검: 판단 → 깊게. 열어 볼 것은 로그와 설정입니다.",
+        ]
+        for text in plans:
+            self.assertRegex(trace(("text", text), ("tool", "Read")), pattern, text)
+        not_plans = [
+            ("깊이 점검: 자료 → 깊게", True),
+            ("깊이 점검: 자료 → 깊게. 볼 것의 수를 아직 몰라서 깊게로 잡습니다.", True),
+            ("깊이 점검: 자료 → 깊게\n\n- 열어 볼 것: 폴더의 파일 전부", False),  # comes after a tool call
+        ]
+        for text, first in not_plans:
+            events = [("text", text), ("tool", "Read")] if first else [("tool", "Read"), ("text", text)]
+            self.assertNotRegex(trace(*events), pattern, text)
+
     def test_a_scaffold_script_is_named_where_files_are_given(self):
         for case in cases():
             if os.path.isdir(os.path.join(EVALS, case, "files")):

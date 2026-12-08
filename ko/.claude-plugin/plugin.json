@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "deepdive-ko",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "deepdive 한국어판. 에이전트가 겉핥기로 일하지 않게 하고, 읽었다는 말을 증거로 남기게 한다: 열어 볼 것을 먼저 말하고, 요약 대신 실물을 열고, 결론마다 읽은 곳을 달고, 본 것과 못 본 것을 적는다. 가장 큰 일에는 따온 문장을 받아 둔 원문과 기계가 맞대는 장부를 남긴다.",
   "author": {
     "name": "aiopshwang",

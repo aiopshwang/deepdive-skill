@@ -144,12 +144,46 @@ class BuildingFromReferencesTest(unittest.TestCase):
         self.assertIn("references whose inside you did not open", read(*SKILL["en"]))
 
 
+class ScreensAndStructureTest(unittest.TestCase):
+    """0.2.2: a blind scorer rated the 0.2.1 replay only partly done: it took values from the references' code but not
+    their layout or components, and it saw the references as thumbnails, never at full size."""
+
+    def test_thumbnails_are_a_skim(self):
+        self.assertIn("화면과 그림은 원래 크기로 연다. 썸네일 · 카드 · 미리보기는 `훑음` 이다", read(*SKILL["ko"]))
+        self.assertIn("Open screens and pictures at full size. Thumbnails, cards and previews are a `skim`", read(*SKILL["en"]))
+
+    def test_layout_and_components_not_only_values(self):
+        self.assertIn("값(색 · 크기)만이 아니라 배치와 부품(레이아웃 · 컴포넌트의 구조와 코드)까지 가져온다. 값만 가져왔으면 그렇다고 적는다", read(*SKILL["ko"]))
+        self.assertIn("Take the layout and the components (their structure and code), not only values such as colours and sizes. If you took only values, say so", read(*SKILL["en"]))
+
+
+class LedgerAtCountingTest(unittest.TestCase):
+    """0.2.1: the ten-or-more rule was never followed in the 24-file eval case, nor in the replay of a job with dozens of
+    references. The trigger now sits where the counting happens."""
+
+    def test_the_ledger_is_made_when_the_count_reaches_ten(self):
+        self.assertIn("끝까지 볼 것이 열 개 이상이면 이때 장부를 만든다", read(*SKILL["ko"]))
+        self.assertIn("If ten or more of them need a full look, create the ledger now", read(*SKILL["en"]))
+
+
 class VerifierGateTest(unittest.TestCase):
     """0.2.0 evals: the fresh reviewer ran in 3 of 5 deep cases, after the skill was read in all 5. Skipping it now leaves the work unfinished."""
 
     def test_a_deep_report_without_the_second_pair_of_eyes_is_not_finished(self):
         self.assertIn("깊게 · 가장 깊게에서 다른 눈을 띄우지 않고 쓴 보고는 끝난 것이 아니다", read(*SKILL["ko"]))
         self.assertIn("A Deep or Deepest report written without the second pair of eyes is not finished", read(*SKILL["en"]))
+
+    def test_a_smaller_job_or_an_offer_is_no_reason_to_skip_it(self):
+        # 0.2.1 and 0.2.2 sweeps: the reviewer ran in 4 of 5 deep cases each time. Both skips judged the job smaller
+        # after the work and turned the check into an offer ("if you want, I will check it").
+        self.assertIn("일을 마치고 나서의 「생각보다 작았다」는 까닭이 되지 않는다(크기는 셀 때 한 줄로 고쳐 말해야 바뀐다)", read(*SKILL["ko"]))
+        self.assertIn("「원하시면 확인하겠다」고 미루거나 빠졌다고 적는 것은 띄운 것이 아니다", read(*SKILL["ko"]))
+        self.assertIn("Finding afterwards that the work was smaller than you thought is no reason (a size changes only when you count, in one line)", read(*SKILL["en"]))
+        self.assertIn("Offering to check later if the user wants, or noting that the check is missing, is not calling it", read(*SKILL["en"]))
+
+    def test_the_receipt_names_what_stopped_the_check_not_an_offer(self):
+        self.assertIn("띄우지 못했으면 막은 것과 대신 한 것을 적는다. 「원하시면 하겠다」는 까닭이 아니다", read(*SKILL["ko"]))
+        self.assertIn("If none ran, name what stopped it and what you did instead. An offer to do it on request is not a reason", read(*SKILL["en"]))
 
 
 class VerifierBriefTest(unittest.TestCase):
