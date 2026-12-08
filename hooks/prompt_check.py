@@ -23,23 +23,29 @@ import sys
 # so the hook alone turns the skill on without pasting anything into CLAUDE.md.
 NUDGE = {
     "ko": (
-        "[deepdive] 일하기 전에 깊이 점검을 하고, 답의 첫 줄에 `깊이 점검:` 한 줄을 적는다. "
+        "[deepdive] 첫 도구를 부르기 전에, 사용자에게 보이는 글의 첫 줄에 `깊이 점검:` 한 줄을 쓴다: 찾은 신호 → 작게 · 깊게 · 가장 깊게. "
         "신호 다섯: 자료(자료를 찾아봐야 하거나, 받은 자료에서 찾거나 만든다) · "
         "개념(이름 붙은 개념 · 방법 · 표준 · 도구를 들이거나, 그것으로 판단한다) · "
         "판단(검토 · 비교 · 원인 찾기를 맡는다) · 품질 말(잘 · 제대로 · 꼼꼼히 · 효율적으로 같은 말이 붙었다) · "
-        "바탕(결과 위에 뒤의 일이 쌓인다). "
-        "하나라도 해당하면 deepdive 스킬을 읽어 그 절차대로 한다. 가볍게 던진 말이어도 같다. "
-        "없으면 `깊이 점검: 해당 없음` 이라고 적는다."
+        "바탕(결과 위에 뒤의 일이 쌓인다). 앞에서 고른 것을 정하거나 짓자는 글은 그 신호를 이어받는다. "
+        "없으면 `깊이 점검: 해당 없음`. 있으면 가볍게 던진 말이어도: 그 줄 아래에 열어 볼 것과 낼 것을 두세 줄로 쓰고 바로 시작한다. "
+        "요약 · 첫 화면 말고 실물을 연다. 기억은 자료가 아니다. 결론마다 읽은 곳을 단다. "
+        "개념이면 정의한 원전과 쓰는 곳을 열고, 그 이름으로 부를 조건을 읽은 곳과 함께 적고, 맞는지 스스로 판단한다. "
+        "답 끝에 본 것 · 못 본 것 · 내가 지은 것을 적는다. "
+        "깊게 · 가장 깊게(볼 것 넷 이상 · 개념 · 바탕)면 그 줄 다음에 deepdive 스킬을 읽는다. 다른 눈의 확인과 장부는 거기에 있다."
     ),
     "en": (
-        "[deepdive] Before working, run the depth check and write one `Depth check:` line as the first line of your reply "
-        "(in the user's language). Five signals: Material (you must find sources, or you are given some to work from) · "
+        "[deepdive] Before the first tool call, make the first line the user sees a `Depth check:` line "
+        "in their language: signals found → light, deep or deepest. Signals: Material (you must find sources, or you are given some to work from) · "
         "Concept (a named concept, method, standard or tool is being adopted, or used to judge) · "
         "Judgment (a review, a comparison, or finding a cause) · "
         "Quality words (properly, thoroughly, carefully, efficiently and the like) · "
-        "Foundation (later work will be built on the result). "
-        "If any is present, read the deepdive skill and follow its procedure, even if the request sounds casual. "
-        "If none, write `Depth check: n/a`."
+        "Foundation (later work will be built on the result). A message that settles or builds on an earlier choice inherits its signals. "
+        "None: `Depth check: n/a`. Any, even in a casual request: say in two or three lines what you will open and hand back, then start. "
+        "Open the real thing, not a summary or the first screen. Memory is not a source. Tie each point to where you read it. "
+        "For a concept, open where it is defined and where it is used, write the conditions for the name with where you read them, "
+        "and judge the fit. End with what you saw · did not see · made up yourself. "
+        "Deep or deepest (four or more things to look at, a Concept or a Foundation signal): read the deepdive skill right after that line. The second pair of eyes and the ledger are there."
     ),
 }
 FOUND = {

@@ -1,4 +1,4 @@
 interface:
   display_name: "deepdive"
-  short_description: "Deep work with receipts: list every source, quote it, get the quotes machine-checked, report by the count."
+  short_description: "Deep work with receipts: say what you will open, open the real thing, show what was seen and not."
   default_prompt: "$deepdive Do this task deeply."

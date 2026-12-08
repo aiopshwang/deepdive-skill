@@ -18,7 +18,7 @@
 
 **Your agent says it "read the docs". deepdive makes it show the receipts.**
 
-deepdive is an [Agent Skill](https://agentskills.io) for Claude Code and OpenAI Codex. It stops an AI coding agent from skimming, and it makes "I read it" something you can check: every source is listed before the work starts, every claim is tied to a sentence the agent copied out, and a small script checks those sentences against the saved originals.
+deepdive is an [Agent Skill](https://agentskills.io) for Claude Code and OpenAI Codex. It pushes an AI coding agent to open the real thing instead of skimming, and it makes "I read it" something you can check: the agent says what it will open before it starts, ties each conclusion to where it was read, and ends with what it saw, what it did not see, and what it made up. On the largest jobs it keeps a ledger, and a small script checks the copied sentences against the saved originals.
 
 ```text
 Ledger: 48 sources — 18 dissected · 30 read · 0 skimmed · 0 missed · 0 pending
@@ -26,7 +26,7 @@ Ledger: 48 sources — 18 dissected · 30 read · 0 skimmed · 0 missed · 0 pen
       | conditions 7 of 7 met | conflicts 9 | my own parts 1 / 14 | deferred 3
 ```
 
-That line is not written by the agent. `ledger.py` counts it from the agent's ledger, and the agent pastes it into its report as it is. (Real numbers: the ledger from [our benchmark run](bench/results/RESULTS.md), counted with the current tool and shown here with English labels. In real output it is one line.)
+That line comes from a ledger, kept on the largest jobs. It is not written by the agent: `ledger.py` counts it from the ledger, and the agent pastes it into its report as it is. Everyday work ends with three plain receipt lines instead. (Real numbers: the ledger from [our benchmark run](bench/results/RESULTS.md), counted with the current tool and shown here with English labels. In real output it is one line.)
 
 ## The problem
 
@@ -38,22 +38,22 @@ Agents look like they think hard about what you give them. Often they don't.
 
 You find out only after digging into the result, and then you ask a second time. The second answer is the good one. **deepdive is for the second ask you should not have to make.**
 
-Telling an agent to "be thorough" does not fix this, because the shallow path is always the same four moves: decide the answer before looking, read the request in its cheapest sense, push the hard part to "later", and report in stronger words than the work supports. deepdive does not ask for an attitude. It makes the agent leave things someone else can count.
+Telling an agent to "be thorough" does not fix this, because the shallow path is always the same four moves: decide the answer before looking, read the request in its cheapest sense, push the hard part to "later", and report in stronger words than the work supports. deepdive does not ask for an attitude. It makes the agent leave things someone else can re-open and compare.
 
 ## How it works
 
 <p align="center">
-  <img src="assets/how-it-works.svg" alt="How deepdive works: depth check, plan, look, ledger, verify, report" width="100%">
+  <img src="assets/how-it-works.svg" alt="How deepdive works: depth check, say it, look, where from, verify, report" width="100%">
 </p>
 
 | Step | What the agent does | What you see |
 |---|---|---|
-| **0. Depth check** | On every message, before working, looks for five signals: material, a named concept, a judgment, quality words, a foundation for later work | One line at the top of every reply: `Depth check: 12 sources · quality word "properly" → going deep`, or `Depth check: n/a` |
-| **1–2. Plan** | Copies your request verbatim, picks the *strong* reading over the cheap one, lists every source it will look at and how deeply, says what "done" means | A plan of eight lines or fewer. It then starts; it stops to ask only if the job is over an hour or your request reads two ways |
-| **3. Look** | Saves the originals (`ledger.py fetch`), reads them, and only then decides the shape of the result. Where sources disagree, finds out which one holds now | A "conflicts" table: what was stale, what it followed, and why |
-| **4. Ledger** | One line per source: what it looked at, how deeply, and a sentence copied verbatim. Each part of the result gets a root, or is marked as its own | A file you can open: `.deepdive/<date>-<task>/ledger.md` plus the saved originals |
-| **5. Verify** | Runs `ledger.py count`. For bigger work, hands the request, the ledger and the result to a second pair of eyes that did not see the process | Anything flagged is fixed, or carried into the report as not done |
-| **6. Report** | Conclusion first, then the count line as printed, then what was not done, what was deferred, and what is its own | No "confirmed" or "all" unless the ledger backs it |
+| **0. Depth check** | On every message, before the first tool call, looks for five signals: material, a named concept, a judgment, quality words, a foundation for later work, and picks a size: light, deep or deepest | One line at the top of every reply: `Depth check: 12 sources · quality word "properly" → deep`, or `Depth check: n/a` |
+| **1–2. Say it** | Right under that line, before working: what it will open and how deeply, what it will hand back, what it leaves out | Two or three lines. It then starts; it stops to ask only if the job is over an hour or your request reads two ways |
+| **3. Look** | Opens the real thing (the original, the file, the code, the actual screen), not a summary; memory is not a source. Where sources disagree, finds out which one holds now | Which side it followed, and why |
+| **4. Where from** | Ties each supporting point to where it was read (file and line, page and section, a copied sentence) and marks its own parts as its own. On the largest jobs, a ledger file with the saved originals | Places you can re-open and compare; `.deepdive/<date>-<task>/ledger.md` when there is a ledger |
+| **5. Verify** | Deep work: a fresh agent that did not see the process gets the request, the result and the list of what was opened, and re-opens the claims the conclusion turns on. Deepest: the other tool (Claude ↔ Codex) | What it found, fixed or carried into the report |
+| **6. Report** | Conclusion first; at the end, three receipt lines: seen · not seen · mine (or the ledger's count line, as printed) | No "confirmed" or "all" unless the receipts back it |
 
 ### What the script checks, and what it does not
 
@@ -120,9 +120,9 @@ Just work. There is nothing to invoke.
 
 | You say | First line of the reply |
 |---|---|
-| "Summarize these twelve papers properly." | `Depth check: 12 sources · quality word "properly" → going deep` |
-| "Is this schema design OK?" | `Depth check: judgment · foundation → going deep` |
-| "What if we made this a state machine?" | `Depth check: concept → going deep` |
+| "Summarize these twelve papers properly." | `Depth check: 12 sources · quality word "properly" → deep` |
+| "Is this schema design OK?" | `Depth check: judgment · foundation → deepest` |
+| "What if we made this a state machine?" | `Depth check: concept → deep` |
 | "Rename this variable." | `Depth check: n/a` |
 
 When a named concept is involved, deepdive adds four things: read a primary source before answering, write down the conditions for "the real thing", explain the choice so that you can judge it, and at the end go through those conditions against the result. If one is not met, the result is not called "X-based".
@@ -181,6 +181,29 @@ Where we saw a difference was the opposite case. In an earlier probe, a web rese
 
 Everything behind the table is in the repository: [the three answers, the ledger with its 48 saved originals, the server logs and the per-fact grading](bench/results/RESULTS.md). The write-up also lists what a review caught in our own first report.
 
+### 0.2.0: seven eval cases and two replays of real incidents
+
+0.2.0 changed the procedure after two things we saw: on our eval cases the 0.1.1 skill took 3.7 to 6.2 times the time of the same case without it while the outcome checks came out about the same, and in a replay of a real incident a three-sentence reminder alone already opened the defining sources. To check the change, we wrote seven eval cases for `claude plugin eval` (in Korean, on made-up material, in [`evals/`](evals/); two were held out until the final check) and replayed two recorded incidents of shallow work from a private project. Most numbers below are one run. Read them as observations, not results.
+
+**Eval cases** (Sonnet 5.5 doing the work and judging; skill arm against a no-skill arm in the same run):
+
+| | 0.1.1 (two runs per case) | 0.2.0 (one run per case) |
+|---|---|---|
+| outcome checks failed, skill arm | 2 (both in one run of one case) | 0 |
+| outcome checks failed, no-skill arm in the same runs | 3 (two of them: did not open the change log a correct answer needs) | 1 (the same change log) |
+| time, skill arm ÷ no-skill arm, on the three cases both versions ran | 3.7× – 6.2× (average of two runs) | 1.5× – 2.8× |
+| short plan shown before the first tool call (deep cases) | 0 of 6 | 5 of 5 |
+| skill read · fresh reviewer used (deep cases) | 6 of 6 · 6 of 6 | 5 of 5 · 3 of 5 |
+
+The outcome checks were mostly passed without the skill too, so they do not show the skill making answers more correct. Two rules of 0.2.0 were not always followed: the case with 24 reference files should have kept a ledger (ten or more things to read in full) and did not, and two of the five deep cases ended without the fresh reviewer.
+
+**Replays of two real incidents** (Opus 5.5 at xhigh, one run each, in a fresh copy of the project as it was just before the incident):
+
+- *A casual one-line question about switching the current design to a named method.* The original answer relabelled the existing design with the method's name and never opened a defining source; the owner had to ask again. An agent that did not know which run was which scored the answers against an eight-point checklist written from the owner's second request, before any run: no skill 1 yes · 4 partly · 3 no; a three-sentence reminder alone 4 · 3 · 1; 0.1.1 6 · 2 · 0; a draft of 0.2.0 6 · 2 · 0 (the scorer also flagged a wrong reason in it and receipt counts that did not match its own list). Time and cost: 2 min $0.64; 4 min $1.07; 12 min $5.23; 7 min $2.78.
+- *Visual design options taken from a reference site.* The owner's correction then was to look at the designs closely and use their code. Seven-point checklist, scored the same way: no skill 1 yes · 1 partly · 5 no; 0.2.0 2 · 2 · 3, a small gap. The scorer saw only the final answers; the 0.2.0 run had shown its depth-check line and plan before working, which the final answer does not repeat. Neither run read or used the designs' code, so the owner's main correction would still have to be made. Time and cost: 23 min $5.31; 31 min $9.36.
+
+A live Codex session (`codex exec`, one model) ran 0.2.0 on one of the held-out cases: the depth-check line and a two-line plan before any command, the right cause found from the logs, a separate review agent, receipts at the end.
+
 ### When it is worth it
 
 - **Use it** when being wrong is expensive, when later work will be built on the result, when you need to know what was actually read, or when you will hand the result to someone who will check.
@@ -188,29 +211,29 @@ Everything behind the table is in the repository: [the three answers, the ledger
 
 ## Status: what is verified and what is not
 
-This is v0.1.1, an early release. In the spirit of the skill:
+This is v0.2.0, an early release. In the spirit of the skill:
 
 | Verified | Not verified yet |
 |---|---|
-| 186 unit tests (tool, installer, hook, benchmark tools) pass on Python 3.9, 3.11, 3.13 and 3.14. A few create files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` and skip themselves in a sandbox that forbids those names | A plugin install from GitHub in a live Claude Code session |
-| `claude plugin validate` passes for the marketplace and both plugins (Claude Code 2.1.325) | Any live Codex session |
+| 213 unit tests (tool, installer, hook, procedure text, eval cases, benchmark tools) pass on Python 3.9, 3.11, 3.13 and 3.14. A few create files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` and skip themselves in a sandbox that forbids those names | A plugin install from GitHub in a live Claude Code session |
+| `claude plugin validate` passes for the marketplace and both plugins (Claude Code 2.1.325) | Codex with the plugin installed, in a live session |
 | Codex CLI 0.153.4 adds the marketplace and installs the plugin (tested with a scratch `CODEX_HOME`) | `npx skills add aiopshwang/deepdive-skill` (the layout follows the convention; we have not run it) |
-| The installer and the hook, against scratch config folders; the hook `install.py --hook` adds, in live `claude -p` sessions (Claude Code 2.1.325) | The plugin's hook firing in a live session |
-| The benchmark above: three runs, with the skill's text put into the request | Whether an installed skill fires as reliably as the injected text; variance; other models |
-| The English edition is a translation of the Korean one, held to it by tests | A benchmark run of the English edition (the runs above used the Korean edition) |
+| The Korean plugin loaded by `claude plugin eval` in live Claude Code sessions: the hook fires, the skill runs (seven eval cases, below) | A second pair of eyes across tools (Claude ↔ Codex) in a live run |
+| Live Codex sessions (`codex exec`, one model) with the skill in the project's `.agents/skills` and the always-on text in `AGENTS.md`: one run of 0.1.1 and one of 0.2.0 followed the procedure | Variance: most numbers above are one run. Other models |
+| The English edition is a translation of the Korean one, held to it by tests | Any live run of the English edition (all runs used the Korean edition) |
 
 If you try it and the first line is not there, or the agent still skims, that is exactly what we want to hear about.
 
 ## FAQ
 
 **How do I stop Claude Code or Codex from skimming files, docs or links?**
-Make skimming visible instead of asking for effort. deepdive has the agent list every source before it looks, record what it looked at with a copied sentence, and let a script check the sentences against the saved originals. A source that was only skimmed shows up as `skimmed` in the count.
+Make skimming visible instead of asking for effort. deepdive has the agent say what it will open before it starts, open the real thing rather than a summary, tie each conclusion to where it was read, and end with what it did not see. On the largest jobs a script checks the copied sentences against the saved originals, and a source that was only skimmed shows up as `skimmed` in the count.
 
 **Does it make the answers more accurate?**
-Not in our benchmark: 13 of 14 with and without. In our runs the model read everything it could reach, with or without the skill. What changes is that you can check what was read, and that an agent that could not read the originals has to say so.
+Not measurably on our benchmark or our eval cases: the outcome checks came out about the same with and without it. Where we saw a difference was the replay of a real incident, a casual question about adopting a named method: without the skill the answer relabelled the existing design and opened no defining source; with it, the answers opened the defining standards, wrote the conditions with where they were read, and held back the name. That is one run each. What always changes is that you can check what was read, and that an agent that could not read the originals has to say so.
 
 **How much does it cost?**
-In our run, about 1.8 times the tokens and 2.1 times the time of the same task without it. Most of that is the ledger, which was longer than the answer. On requests with no signal the cost is one line.
+On three eval cases, 0.2.0 took 1.5 to 2.8 times the time of the same case without it (0.1.1: 3.7 to 6.2 times on the same cases). A replay of a design job took 31 minutes against 23. We have not measured how the extra time splits between steps. On requests with no signal the cost is one line.
 
 **Is this a "deep research" agent?**
 No. It does not search for you or orchestrate subagents. It is a procedure and a checker that sit on top of whatever your agent already does, including its own research tools.
@@ -234,7 +257,7 @@ The skill follows the open Agent Skills format (`SKILL.md` plus a script), so to
 | [`always-on.md`](always-on.md) · [`always-on.ko.md`](always-on.ko.md) | The text to paste into `CLAUDE.md` / `AGENTS.md` instead of, or as well as, the hook |
 | [`install.py`](install.py) | Installer, uninstaller and `--check` |
 | [`bench/`](bench/) | The benchmark site, its tools, and the results of our runs |
-| [`evals/`](evals/) | An eval case in `claude plugin eval` format (Korean meeting notes) |
+| [`evals/`](evals/) | Seven eval cases in `claude plugin eval` format, in Korean, on made-up material; two were held out until the final check |
 | [`tests/`](tests/) | `python3 -m unittest discover -s tests` |
 
 ## Contributing

@@ -143,8 +143,9 @@ class EnglishHookTest(unittest.TestCase):
         self.assertIn("`Depth check:`", out)
 
     def test_output_stays_short(self):
+        # Since 0.2.0 the nudge carries the behaviour itself. About 300 tokens: English needs more characters than Korean for the same.
         _, out, _ = ask("Read https://a.example/x properly and write it up carefully in docs/a.md")
-        self.assertLess(len(out), 900)
+        self.assertLess(len(out), 1500)
 
     def test_signals_match_the_always_on_text(self):
         with open(os.path.join(ROOT, "always-on.md"), encoding="utf-8") as f:

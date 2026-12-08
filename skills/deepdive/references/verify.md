@@ -1,13 +1,12 @@
 # Second pair of eyes
 
-What the working agent missed is not on that agent's checklist. So Deep and Deepest work is looked at by other eyes that did not see how it was made.
+What the working agent missed is not visible to that agent's own check. So Deep and Deepest work is looked at by other eyes that did not see how it was made.
 
 ## Who looks
 
 | Size | Who | How to call |
 |---|---|---|
-| Light | you | run `ledger.py count`; with no ledger, hold each sentence of the report against what you did |
-| (every size) | the tool | `ledger.py count` checks the quotes on lines with an original against that original. The verifier does not redo this |
+| Light | you | before answering, hold each sentence of the report against what you did |
 | Deep | a fresh agent that has not seen this conversation | use the subagent feature if there is one; otherwise start the same tool anew |
 | Deepest | a different tool | if the work was done in Claude Code, Codex looks; if it was done in Codex, Claude Code looks |
 
@@ -25,46 +24,49 @@ codex exec --sandbox read-only --skip-git-repo-check < <brief file>
 claude -p --permission-mode plan < <brief file>
 ```
 
-If the project's rules fix the model and the reasoning level, follow them. Flags can differ between versions of the tools. If one fails, check `--help`.
+If the project's rules fix the model and the reasoning level, follow them. If the default model is refused, name one you can use: `-m <model>` for Codex, `--model <model>` for Claude Code. Flags can differ between versions of the tools. If one fails, check `--help`.
 
 ## What to hand over, and what not to
 
-- Hand over: the request (verbatim), the path of the ledger, the path of the result.
-- Do not hand over: a description of how you worked, the reasons you did it this way, a summary of your conclusion. A verifier tied to your frame misses exactly what you missed.
+- Hand over: the request, verbatim (with any earlier words of the requester that still apply), the result (the file's path, or the whole text of the reply if there is no file), and the list of what you opened (addresses, paths). With a ledger, its path.
+- Do not hand over: how you worked, why you did it this way, or a summary of your conclusion. A verifier held inside your frame misses what you missed.
 
 ## The brief
 
-Fill in only the `{…}` and use it as it is. `{K}` is 3 when Sources has ten lines or fewer; above that, one in five lines (at most 8).
+Fill in only the `{…}` and use it as it is. Add nothing.
 
 ```
 You are checking someone else's finished work. You did not see how it was made. Do not trust its report; trust only what you open yourself.
 
-The request, word for word:
+The request, word for word (with any earlier words of the requester that still apply):
 <<<
 {the request, verbatim}
 >>>
 
-Files:
-- Ledger (what the worker says it looked at, and the evidence for each line): {path of the ledger}
-- Result: {path of the result}
+The result: {the result's path, or the whole text of the reply}
+What the worker says it opened: {the list of what was opened, or the ledger's path}
 
-Do these four things, in order.
+Do these five things, in order.
 
-1. Re-open sources. Pick {K} lines from the ledger section "Sources": the ones the result leans on most, plus at least one whose evidence looks thin. Open each source yourself and compare what you see with the evidence written on that line. For each, answer matches / differs / cannot open, and say what you saw. Lines with an "original" file were already checked by a tool for one thing only: the quoted sentences exist in the saved original. For those lines, do not re-check the quotes; check instead whether the worker read them correctly (does the source, read in full, say what the result says it says?). Prefer lines without "original" when picking.
+1. Requirements. Compare the request with the result. List anything that was asked for and is missing.
 
-2. Check the conditions. If the ledger has a section "Conditions", check every condition against the result itself, not against what the ledger claims.
+2. Decisive claims. Pick three to five claims that would change the conclusion, or the requester's choice, if they were wrong. Include claims that name no source. For each one, open the page, file, code or screen yourself; if the list does not have the original, look for it. Check that the source says this, in this context, under these conditions, in this version. Answer same / different / could not check and give the exact place you looked. If what the worker opened is a ledger, take the claims from its section "Sources" and compare them with the evidence on each line; quotes on lines with an "original" were already found in that saved original by a tool, so check instead whether they were read correctly.
 
-3. Compare words with work. Read the result and any report that comes with it. List each place where the wording is stronger than the ledger supports, for example "confirmed", "all", "X-based", "used as reference".
+3. Conditions. If the result adopts a named concept, method, standard or tool, or judges by one, take each condition it states and apply it to the result itself, not to what the report claims.
 
-4. Play the requester. Read the request again as the person who wrote it, then look at the result closely. Name up to three things that person would push back on first, the most serious first, and say what a deeper version would have done instead.
+4. Words against work. List each place where the wording is stronger than what was opened supports (for example "confirmed", "all", "based on", "referred to"), each disagreement between sources that was left unresolved, and each part written as if it came from a source when it did not.
 
-Rules: this is read-only, so change nothing. Do not soften what you find. If everything holds, say so plainly and say exactly what you checked. Answer in the language of the request, findings first, in under 300 words.
+5. Play the requester. Read the request again as the person who wrote it, then look at the result closely. Name up to three things that person would push back on first, the most serious first, and say what a deeper version would have done instead. Do not pad: fewer than three is fine.
+
+Rules: this is read-only, so change nothing. Do not soften what you find. If everything holds, say so plainly, and say exactly what you checked and what you could not check. Answer in the language of the request, findings first, in under 300 words.
 ```
+
+The tool (`ledger.py count`) checks only that quoted sentences exist in the saved original. Whether they were read correctly is the verifier's job.
 
 ## What to do with what comes back
 
-1. For a line that came back as "differs", re-open it yourself. If you were wrong, fix the ledger and the result.
-2. Where the wording was too strong, tone it down, or finish the work that would back it.
-3. What the requester would push back on: fix it if you can. If you cannot, put it under "not done" in the report as it is.
-4. If you think the verifier is wrong, show why with the real thing and write it in the report. Nothing is passed over quietly.
-5. Under `## Verification` in the ledger, write who looked, which lines were re-opened, and what was found.
+1. For each claim marked different, re-open it yourself. If you were wrong, fix the result.
+2. Where the words are stronger than the work, tone the words down or do the work that backs them.
+3. What the requester would push back on: fix it if you can. If you cannot, put it under "Not seen" in the report as it is.
+4. If you think the verifier is wrong, show why with the real thing and say so in the report. Nothing is passed over quietly.
+5. In the report, say in one line who looked, what they re-opened and what they found. With a ledger, also write it under `## Verification` in the ledger.

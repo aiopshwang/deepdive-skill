@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 220" width="1280" height="220" role="img" aria-label="deepdive 가 도는 차례: 깊이 점검, 계획, 보기, 장부, 확인, 보고">
-<title>deepdive 가 도는 차례: 깊이 점검, 계획, 보기, 장부, 확인, 보고</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 220" width="1280" height="220" role="img" aria-label="deepdive 가 도는 차례: 깊이 점검, 먼저 말하기, 보기, 어디에서, 확인, 보고">
+<title>deepdive 가 도는 차례: 깊이 점검, 먼저 말하기, 보기, 어디에서, 확인, 보고</title>
 <rect width="1280" height="220" rx="20" fill="#ffffff"/>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', Helvetica, Arial, sans-serif">
 <rect x="30" y="30" width="190" height="132" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
 <text x="48" y="62" font-size="15" font-weight="700" fill="#64748b">0</text>
 <text x="48" y="92" font-size="22" font-weight="800" fill="#0f172a">깊이 점검</text>
-<text x="48" y="120" font-size="14" fill="#334155">요청마다, 일하기 전에</text>
+<text x="48" y="120" font-size="14" fill="#334155">글마다, 첫 도구 전에</text>
 <text x="48" y="140" font-size="14" fill="#334155">한 줄</text>
 <path d="M222 96 h10 m-5 -5 l5 5 -5 5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="236" y="30" width="190" height="132" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
 <text x="254" y="62" font-size="15" font-weight="700" fill="#64748b">1–2</text>
-<text x="254" y="92" font-size="22" font-weight="800" fill="#0f172a">계획</text>
-<text x="254" y="120" font-size="14" fill="#334155">보기 전에 볼 것을</text>
-<text x="254" y="140" font-size="14" fill="#334155">모두 센다</text>
+<text x="254" y="92" font-size="22" font-weight="800" fill="#0f172a">먼저 말하기</text>
+<text x="254" y="120" font-size="14" fill="#334155">열어 볼 것과 낼 것을</text>
+<text x="254" y="140" font-size="14" fill="#334155">두세 줄로</text>
 <path d="M428 96 h10 m-5 -5 l5 5 -5 5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="442" y="30" width="190" height="132" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
 <text x="460" y="62" font-size="15" font-weight="700" fill="#64748b">3</text>
 <text x="460" y="92" font-size="22" font-weight="800" fill="#0f172a">보기</text>
-<text x="460" y="120" font-size="14" fill="#334155">원문을 받아 두고,</text>
-<text x="460" y="140" font-size="14" fill="#334155">본 뒤에 정한다</text>
+<text x="460" y="120" font-size="14" fill="#334155">요약이 아니라</text>
+<text x="460" y="140" font-size="14" fill="#334155">실물을 연다</text>
 <path d="M634 96 h10 m-5 -5 l5 5 -5 5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="648" y="30" width="190" height="132" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
 <text x="666" y="62" font-size="15" font-weight="700" fill="#ea580c">4</text>
-<text x="666" y="92" font-size="22" font-weight="800" fill="#9a3412">장부</text>
-<text x="666" y="120" font-size="14" fill="#334155">본 것을 글자 그대로</text>
-<text x="666" y="140" font-size="14" fill="#334155">옮겨 적는다</text>
+<text x="666" y="92" font-size="22" font-weight="800" fill="#9a3412">어디에서</text>
+<text x="666" y="120" font-size="14" fill="#334155">결론마다</text>
+<text x="666" y="140" font-size="14" fill="#334155">읽은 곳을 단다</text>
 <path d="M840 96 h10 m-5 -5 l5 5 -5 5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="854" y="30" width="190" height="132" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
 <text x="872" y="62" font-size="15" font-weight="700" fill="#ea580c">5</text>
 <text x="872" y="92" font-size="22" font-weight="800" fill="#9a3412">확인</text>
-<text x="872" y="120" font-size="14" fill="#334155">도구가 따온 문장을 맞대고,</text>
-<text x="872" y="140" font-size="14" fill="#334155">다른 눈이 본다</text>
+<text x="872" y="120" font-size="14" fill="#334155">다른 눈이 결론의</text>
+<text x="872" y="140" font-size="14" fill="#334155">주장을 다시 연다</text>
 <path d="M1046 96 h10 m-5 -5 l5 5 -5 5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="1060" y="30" width="190" height="132" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
 <text x="1078" y="62" font-size="15" font-weight="700" fill="#64748b">6</text>
 <text x="1078" y="92" font-size="22" font-weight="800" fill="#0f172a">보고</text>
-<text x="1078" y="120" font-size="14" fill="#334155">도구가 센 줄을</text>
-<text x="1078" y="140" font-size="14" fill="#334155">그대로 옮긴다</text>
+<text x="1078" y="120" font-size="14" fill="#334155">본 것 · 못 본 것 ·</text>
+<text x="1078" y="140" font-size="14" fill="#334155">내가 지은 것</text>
 <rect x="30" y="184" width="16" height="16" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-<text x="54" y="197" font-size="14" fill="#334155">도구가 확인하는 것</text>
+<text x="54" y="197" font-size="14" fill="#334155">남이 다시 열어 볼 수 있는 것</text>
 <rect x="330" y="184" width="16" height="16" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-<text x="354" y="197" font-size="14" fill="#334155">에이전트가 적고, 사람이 읽는 것</text>
+<text x="354" y="197" font-size="14" fill="#334155">사람이 읽는 말로 보이는 것</text>
 </g>
 </svg>

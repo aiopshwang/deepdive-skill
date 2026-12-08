@@ -91,8 +91,8 @@ class EnglishInstallTest(Base):
         with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
             command = json.load(f)["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
         # the English install lets the hook follow the language of each message
-        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] Before working"))
-        self.assertTrue(run_hook(command, "두 라이브러리를 비교해 줘.").stdout.startswith("[deepdive] 일하기 전에"))
+        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] Before the first tool call"))
+        self.assertTrue(run_hook(command, "두 라이브러리를 비교해 줘.").stdout.startswith("[deepdive] 첫 도구를 부르기 전에"))
         code, text = self.run_main("--check")
         self.assertEqual(code, 1)  # Codex is not on yet
         with open(install.SNIPPETS["en"], encoding="utf-8") as src:
@@ -119,7 +119,7 @@ class EnglishInstallTest(Base):
         with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
             groups = json.load(f)["hooks"]["UserPromptSubmit"]
         self.assertEqual(len(groups), 1, groups)
-        self.assertTrue(run_hook(groups[0]["hooks"][0]["command"], "Compare these two libraries.").stdout.startswith("[deepdive] 일하기 전에"))
+        self.assertTrue(run_hook(groups[0]["hooks"][0]["command"], "Compare these two libraries.").stdout.startswith("[deepdive] 첫 도구를 부르기 전에"))
         code, text = self.run_main()  # back to English
         self.assertEqual(self.edition(self.claude), "en")
         code, text = self.run_main("--uninstall")
@@ -132,7 +132,7 @@ class EnglishInstallTest(Base):
         code, text = self.run_main("--lang", "ko", "--hook")
         with open(os.path.join(self.claude, "settings.json"), encoding="utf-8") as f:
             command = json.load(f)["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
-        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] 일하기 전에"))
+        self.assertTrue(run_hook(command, "Compare these two libraries.").stdout.startswith("[deepdive] 첫 도구를 부르기 전에"))
         self.assertIn("Claude Code: 스킬 있음 · 훅 있음 · 늘 켜기 글 없음 → 요청마다 켜짐", text)
 
     def test_language_can_come_from_the_environment(self):
