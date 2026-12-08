@@ -121,8 +121,8 @@ Just work. There is nothing to invoke.
 | You say | First line of the reply |
 |---|---|
 | "Summarize these twelve papers properly." | `Depth check: 12 sources · quality word "properly" → deep` |
-| "Is this schema design OK?" | `Depth check: judgment · foundation → deepest` |
-| "What if we made this a state machine?" | `Depth check: concept → deep` |
+| "Is this schema design OK?" | `Depth check: judgment · foundation → deep` |
+| "What if we made this a state machine?" | `Depth check: concept → deepest` |
 | "Rename this variable." | `Depth check: n/a` |
 
 When a named concept is involved, deepdive adds four things: read a primary source before answering, write down the conditions for "the real thing", explain the choice so that you can judge it, and at the end go through those conditions against the result. If one is not met, the result is not called "X-based".
@@ -195,7 +195,7 @@ Everything behind the table is in the repository: [the three answers, the ledger
 | short plan shown before the first tool call (deep cases) | 0 of 6 | 5 of 5 | 5 of 5 | 5 of 5; 10 of 10 in each of two later sweeps |
 | skill read · fresh reviewer used (deep cases) | 6 of 6 · 6 of 6 | 5 of 5 · 3 of 5 | 5 of 5 · 4 of 5 | 5 of 5 · 4 of 5; after the last change 10 of 10 · 10 of 10 (two runs per case, skill arm only) |
 
-The outcome checks were mostly passed without the skill too, so they do not show the skill making answers more correct. Two rules were not always followed. The case with 24 reference files should have kept a ledger (ten or more things to read in full) and did not before 0.2.2, which creates the ledger at the moment the count reaches ten; with 0.2.2 it kept one in all five runs across three sweeps. The fresh reviewer was skipped in two deep cases with 0.2.0, in one with 0.2.1 and in one with 0.2.2 before its last change. 0.2.1 counts a report without it as unfinished, and that rule also added time. The two later skips had both judged the job smaller after the work and offered to check if the user wanted. The last change to 0.2.2 rules that reason out. In a sweep of two runs per case with the skill only, the reviewer then ran in 10 of 10 deep runs; in a second sweep, of a candidate with one more change that is not released, in 9 of 10. The one skip gave a reason the rule does not accept: the conclusion rested on numbers it had checked itself. Runs that name the foundation signal still pick deep, so deepest is rarely reached in Claude Code. A candidate that defined deepest where the size is picked reached it in 1 of 3 such runs, and that run took four to five times as long as the same case at deep. It is not in 0.2.2.
+The outcome checks were mostly passed without the skill too, so they do not show the skill making answers more correct. Two rules were not always followed. The case with 24 reference files should have kept a ledger (ten or more things to read in full) and did not before 0.2.2, which creates the ledger at the moment the count reaches ten; with 0.2.2 it kept one in all five runs across three sweeps. The fresh reviewer was skipped in two deep cases with 0.2.0, in one with 0.2.1 and in one with 0.2.2 before its last change. 0.2.1 counts a report without it as unfinished, and that rule also added time. The two later skips had both judged the job smaller after the work and offered to check if the user wanted. The last change to 0.2.2 rules that reason out. In a sweep of two runs per case with the skill only, the reviewer then ran in 10 of 10 deep runs; in a second sweep, of a candidate with one more change that is not released, in 9 of 10. The one skip gave a reason the rule does not accept: the conclusion rested on numbers it had checked itself. Runs that name the foundation signal still pick deep, so deepest is rarely reached in Claude Code. A candidate that defined deepest where the size is picked reached it in 1 of 3 such runs, and that run took four to five times as long as the same case at deep. It is not in 0.2.2. 0.2.3 puts in the narrower definition the owner chose: deciding whether to adopt a new concept or method, whatever the count, or foundation work with ten or more things to look at. In a check of the three cases where the size matters (two runs each, skill arm only), both runs of the adoption question picked deepest and had the other tool check, taking 169 and 800 seconds against 57 to 197 at deep; the six-file handover document and the debugging case stayed deep.
 
 **Replays of two real incidents** (Opus 5.5 at xhigh, one run each, in a fresh copy of the project as it was just before the incident):
 
@@ -211,7 +211,7 @@ A live Codex session (`codex exec`, one model) ran 0.2.0 on one of the held-out 
 
 ## Status: what is verified and what is not
 
-This is v0.2.2, an early release. In the spirit of the skill:
+This is v0.2.3, an early release. In the spirit of the skill:
 
 | Verified | Not verified yet |
 |---|---|
@@ -233,7 +233,7 @@ Make skimming visible instead of asking for effort. deepdive has the agent say w
 Not measurably on our benchmark or our eval cases: the outcome checks came out about the same with and without it. Where we saw a difference was the replay of a real incident, a casual question about adopting a named method: without the skill the answer relabelled the existing design and opened no defining source; with it, the answers opened the defining standards, wrote the conditions with where they were read, and held back the name. That is one run each. What always changes is that you can check what was read, and that an agent that could not read the originals has to say so.
 
 **How much does it cost?**
-On three eval cases, 0.2.2 took 2.3 to 2.6 times the time of the same case without it in one sweep and 2.0 to 6.0 times in a second (per run, two runs per case, leaving out one run that a change not in this release made much longer), 0.2.1 2.3 to 3.7 times, 0.2.0 1.5 to 2.8 times, and 0.1.1 3.7 to 6.2 times (one or two runs each). A replay of a design job took 31 minutes against 23. We have not measured how the extra time splits between steps. On requests with no signal the cost is one line.
+On three eval cases, 0.2.2 took 2.3 to 2.6 times the time of the same case without it in one sweep and 2.0 to 6.0 times in a second (per run, two runs per case, leaving out one run that a change not in this release made much longer), 0.2.1 2.3 to 3.7 times, 0.2.0 1.5 to 2.8 times, and 0.1.1 3.7 to 6.2 times (one or two runs each). A replay of a design job took 31 minutes against 23. Since 0.2.3 a question about whether to adopt a named method runs as deepest, with the other tool checking it: 3 and 13 minutes in two runs, against 1 to 3 minutes at deep. We have not measured how the extra time splits between steps. On requests with no signal the cost is one line.
 
 **Is this a "deep research" agent?**
 No. It does not search for you or orchestrate subagents. It is a procedure and a checker that sit on top of whatever your agent already does, including its own research tools.

@@ -4,7 +4,7 @@ description: "Do the work several levels deeper instead of skimming, and leave r
 license: MIT
 compatibility: Needs python3 (3.9 or later) to run the bundled ledger tool. Saving web originals needs network access.
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
   homepage: https://github.com/aiopshwang/deepdive-skill
 ---
 
@@ -51,9 +51,9 @@ Turn it on for casual requests too. Big tasks often start as one-line questions.
 |---|---|---|---|
 | Light | three things to look at or fewer, and no Concept or Foundation signal | receipts at the end of the reply, and where each supporting point was read | you |
 | Deep | everything else | receipts at the end of the reply, and where each supporting point was read; a ledger file too in the cases under "When to keep a ledger" | a fresh agent that has not seen this conversation |
-| Deepest | a Foundation signal, or the decision to adopt a new concept or method | a ledger file, and where each supporting point was read | a different tool (Claude ↔ Codex) |
+| Deepest | deciding whether to adopt a new concept or method, or Foundation work with ten or more things to look at | a ledger file, and where each supporting point was read | a different tool (Claude ↔ Codex) |
 
-Things to look at are not links or folders. They are the single items you must open to meet the request: pages, files, screens. Size up before looking. If you do not know the count yet, pick deep. Move up when the count turns out larger or a concept is involved. Steps 2 to 6 are the same for all three sizes.
+Things to look at are not links or folders. They are the single items you must open to meet the request: pages, files, screens. Size up before looking. If you do not know the count yet, pick deep. Deciding whether to adopt a new concept or method is deepest whatever the count. Move up when the count turns out larger or a concept is involved. Steps 2 to 6 are the same for all three sizes.
 
 ## 2. Say it, then start
 
@@ -127,7 +127,7 @@ With a Concept signal, add four things to the procedure above. A concept is easy
 
 The ledger keeps, in a file, the list of what to look at and the evidence for what was seen. It matches quoted sentences against the saved originals and counts the numbers for the report. Keep one in any of these four cases. Create it with `python3 <this skill's folder>/scripts/ledger.py init <short task name>` (add `--lang ko` for a Korean ledger); `ledger.py fetch` saves originals, `ledger.py fill` fills the lines, and `ledger.py count` counts. For a source that cannot be saved, write `original: none(reason)` on its line. The full format is in [the ledger format](references/ledger.md).
 
-- The size is Deepest: the result becomes the design, structure or standard of later work, or the decision is to adopt a new concept or method.
+- The size is Deepest: deciding whether to adopt a new concept or method, or Foundation work with ten or more things to look at.
 - There are ten or more things that each need a full look (count pages, files, screens). Without a list, omissions do not show.
 - The user asked for the investigation record, the full list of what was seen, or evidence that can be re-checked. Being asked for sources alone is not enough.
 - The investigation is handed to another agent or to the next session. A verifier that checks the same result once does not count.

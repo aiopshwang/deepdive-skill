@@ -91,8 +91,10 @@ class HookTest(unittest.TestCase):
     def test_output_stays_short(self):
         # 요청마다 문맥에 들어가는 글이라 짧게 둔다
         # Since 0.2.0 it carries the behaviour itself, so it is longer than a reminder.
+        # 0.2.3: it says when deepest applies, as the owner chose, and that an adoption decision is deepest whatever
+        # the count (about 75 characters more).
         _, out, _ = ask("https://a.example/x 를 잘 보고 docs/a.md 에 제대로 정리해 줘")
-        self.assertLess(len(out), 760)
+        self.assertLess(len(out), 800)
 
     def test_signals_match_the_always_on_text(self):
         """훅만 넣고 CLAUDE.md 에 글을 붙이지 않아도, 신호 다섯의 뜻이 그대로 들어가야 한다."""
@@ -145,8 +147,10 @@ class EnglishHookTest(unittest.TestCase):
 
     def test_output_stays_short(self):
         # Since 0.2.0 the nudge carries the behaviour itself. About 300 tokens: English needs more characters than Korean for the same.
+        # 0.2.3: it says when deepest applies, as the owner chose, and that an adoption decision is deepest whatever
+        # the count (about 190 characters more). Still about 400 tokens.
         _, out, _ = ask("Read https://a.example/x properly and write it up carefully in docs/a.md")
-        self.assertLess(len(out), 1500)
+        self.assertLess(len(out), 1700)
 
     def test_signals_match_the_always_on_text(self):
         with open(os.path.join(ROOT, "always-on.md"), encoding="utf-8") as f:

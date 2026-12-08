@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "deepdive: the anti-skim skill. Receipts for your agent's research.",
-    "version": "0.2.2"
+    "version": "0.2.3"
   },
   "plugins": [
     {
       "name": "deepdive",
       "source": "./",
       "description": "Stops your agent from skimming and makes it show receipts: it says what it will open before starting, opens the real thing instead of summaries, ties each conclusion to where it was read, and ends with what it did and did not see. On the largest jobs, a ledger whose quotes are machine-checked against the saved originals.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "productivity",
       "keywords": ["deep-research", "verification", "citations", "evidence"]
     },
@@ -22,7 +22,7 @@
       "name": "deepdive-ko",
       "source": "./ko",
       "description": "deepdive 한국어판. 겉핥기 대신 깊게: 열어 볼 것을 먼저 말하고, 실물을 열고, 본 것과 못 본 것을 남긴다. 가장 큰 일에는 기계가 맞대는 장부.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "productivity",
       "keywords": ["deep-research", "verification", "korean"]
     }

@@ -166,6 +166,46 @@ class LedgerAtCountingTest(unittest.TestCase):
         self.assertIn("If ten or more of them need a full look, create the ledger now", read(*SKILL["en"]))
 
 
+class DeepestTest(unittest.TestCase):
+    """0.2.3: runs that named the foundation signal still picked deep, because the hook never said when deepest applies.
+    The owner chose the narrower definition: deciding whether to adopt a new concept or method, or foundation work with
+    ten or more things to look at. Every text that picks the size says it in the same words."""
+
+    SAYS = {
+        "ko": "새 개념 · 방법을 들일지 정하는 일, 또는 볼 것이 열 개 이상인 바탕 일",
+        "en": "deciding whether to adopt a new concept or method, or Foundation work with ten or more things to look at",
+    }
+    NO_LONGER = {
+        "ko": ("바탕이 있거나 새 개념을 들이기로 정하는 일", "「바탕」 신호가 있거나, 새 개념 · 방법을 들이기로 정하는 일", "결과를 뒤의 일의 설계 · 구조 · 기준으로 굳히거나"),
+        "en": ("deepest is a Foundation signal", "a Foundation signal, or the decision to adopt", "the result becomes the design, structure or standard of later work"),
+    }
+
+    def texts(self, lang):
+        spec = importlib.util.spec_from_file_location("prompt_check", os.path.join(ROOT, "hooks", "prompt_check.py"))
+        hook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hook)
+        return (("hook", hook.NUDGE[lang]), ("always-on", read(*ALWAYS_ON[lang])), ("skill", read(*SKILL[lang])))
+
+    def test_every_text_that_picks_the_size_says_when_deepest_applies(self):
+        for lang, phrase in self.SAYS.items():
+            for where, text in self.texts(lang):
+                self.assertIn(phrase, text, (lang, where))
+
+    def test_an_adoption_decision_is_deepest_whatever_the_count(self):
+        # green-8: both runs labelled the question "deciding whether to adopt" and still picked deep, after "if you do
+        # not know the count, pick deep".
+        says = {"ko": "들일지 정하는 일은 볼 것의 수와 상관없이 가장 깊게다", "en": "Deciding whether to adopt a new concept or method is deepest whatever the count"}
+        for lang, phrase in says.items():
+            for where, text in self.texts(lang):
+                self.assertIn(phrase, text, (lang, where))
+
+    def test_the_broad_definition_is_gone(self):
+        for lang, phrases in self.NO_LONGER.items():
+            for where, text in self.texts(lang):
+                for phrase in phrases:
+                    self.assertNotIn(phrase, text, (lang, where, phrase))
+
+
 class VerifierGateTest(unittest.TestCase):
     """0.2.0 evals: the fresh reviewer ran in 3 of 5 deep cases, after the skill was read in all 5. Skipping it now leaves the work unfinished."""
 

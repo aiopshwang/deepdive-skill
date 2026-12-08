@@ -23,7 +23,7 @@ import sys
 # so the hook alone turns the skill on without pasting anything into CLAUDE.md.
 NUDGE = {
     "ko": (
-        "[deepdive] 첫 도구를 부르기 전에, 사용자에게 보이는 글의 첫 줄에 `깊이 점검:` 한 줄을 쓴다: 찾은 신호 → 작게(볼 것 셋 이하, 개념 · 바탕 없음) · 깊게 · 가장 깊게. 볼 것의 수를 모르면 깊게로 잡는다. "
+        "[deepdive] 첫 도구를 부르기 전에, 사용자에게 보이는 글의 첫 줄에 `깊이 점검:` 한 줄을 쓴다: 찾은 신호 → 작게(볼 것 셋 이하, 개념 · 바탕 없음) · 깊게 · 가장 깊게(새 개념 · 방법을 들일지 정하는 일, 또는 볼 것이 열 개 이상인 바탕 일). 볼 것의 수를 모르면 깊게로 잡는다. 들일지 정하는 일은 볼 것의 수와 상관없이 가장 깊게다. "
         "신호 다섯: 자료(자료를 찾아봐야 하거나, 받은 자료에서 찾거나 만든다) · "
         "개념(이름 붙은 개념 · 방법 · 표준 · 도구를 들이거나, 그것으로 판단한다) · "
         "판단(검토 · 비교 · 원인 찾기를 맡는다) · 품질 말(잘 · 제대로 · 꼼꼼히 · 효율적으로 같은 말이 붙었다) · "
@@ -36,7 +36,7 @@ NUDGE = {
     ),
     "en": (
         "[deepdive] Before the first tool call, make the first line the user sees a `Depth check:` line "
-        "in their language: signals found → light (three things to look at or fewer, no Concept or Foundation signal), deep or deepest. If you do not know the count yet, pick deep. Signals: Material (you must find sources, or you are given some to work from) · "
+        "in their language: signals found → light (three things to look at or fewer, no Concept or Foundation signal), deep or deepest (deciding whether to adopt a new concept or method, or Foundation work with ten or more things to look at). If you do not know the count yet, pick deep. Deciding whether to adopt a new concept or method is deepest whatever the count. Signals: Material (you must find sources, or you are given some to work from) · "
         "Concept (a named concept, method, standard or tool is being adopted, or used to judge) · "
         "Judgment (a review, a comparison, or finding a cause) · "
         "Quality words (properly, thoroughly, carefully, efficiently and the like) · "
