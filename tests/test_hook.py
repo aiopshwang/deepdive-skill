@@ -90,8 +90,9 @@ class HookTest(unittest.TestCase):
 
     def test_output_stays_short(self):
         # 요청마다 문맥에 들어가는 글이라 짧게 둔다
+        # Since 0.2.0 it carries the behaviour itself, so it is longer than a reminder.
         _, out, _ = ask("https://a.example/x 를 잘 보고 docs/a.md 에 제대로 정리해 줘")
-        self.assertLess(len(out), 700)
+        self.assertLess(len(out), 760)
 
     def test_signals_match_the_always_on_text(self):
         """훅만 넣고 CLAUDE.md 에 글을 붙이지 않아도, 신호 다섯의 뜻이 그대로 들어가야 한다."""

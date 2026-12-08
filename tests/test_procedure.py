@@ -31,8 +31,9 @@ ALWAYS_ON = {"en": ("always-on.md",), "ko": ("always-on.ko.md",)}
 CARRIED = {
     "ko": (
         "첫 도구를 부르기 전에",  # the line and the short plan come before any work, where the user can see them
-        "작게 · 깊게 · 가장 깊게",  # the size is named in the line
+        "깊게 · 가장 깊게",  # the size is named in the line
         "이어받는다",  # "let's go with that" inherits the signals of the choice it settles
+        "볼 것의 수를 모르면 깊게로 잡는다",  # 0.2.1: a live run started "light until I see how much there is" and never moved up
         "두세 줄",  # what will be opened and handed back, before starting
         "기억은 자료가 아니다",
         "정의한 원전",
@@ -41,8 +42,9 @@ CARRIED = {
     ),
     "en": (
         "efore the first tool call",  # "Before …" opens the hook text, "before …" stands mid-sentence elsewhere
-        "light, deep or deepest",
+        "deep or deepest",
         "inherits",
+        "If you do not know the count yet, pick deep",
         "two or three lines",
         "Memory is not a source",
         "where it is defined",
@@ -88,12 +90,17 @@ class CarriedRulesTest(unittest.TestCase):
             for phrase in phrases:
                 self.assertIn(phrase, text, (lang, phrase))
 
+    def test_the_size_is_defined_where_it_is_chosen(self):
+        # 0.2.1: a live English run called six notes "light". The hook now defines light where the size is picked.
+        self.assertIn("작게(볼 것 셋 이하, 개념 · 바탕 없음)", hook.NUDGE["ko"])
+        self.assertIn("light (three things to look at or fewer, no Concept or Foundation signal)", hook.NUDGE["en"])
+
     def test_a_light_job_does_not_have_to_load_the_skill(self):
         # The hook names when to read the skill instead of sending every signal there.
         # It also says why the skill matters there: the second pair of eyes and the ledger live in it.
-        self.assertIn("깊게 · 가장 깊게(볼 것 넷 이상 · 개념 · 바탕)면 그 줄 다음에 deepdive 스킬을 읽는다", hook.NUDGE["ko"])
+        self.assertIn("깊게 · 가장 깊게면 그 줄 다음에 deepdive 스킬을 읽는다", hook.NUDGE["ko"])
         self.assertIn("다른 눈의 확인", hook.NUDGE["ko"])
-        self.assertIn("Deep or deepest (four or more things to look at, a Concept or a Foundation signal): read the deepdive skill", hook.NUDGE["en"])
+        self.assertIn("Deep or deepest: read the deepdive skill right after that line", hook.NUDGE["en"])
         self.assertIn("second pair of eyes", hook.NUDGE["en"])
 
 
@@ -117,6 +124,32 @@ class LedgerTest(unittest.TestCase):
         # ten or more things that all need a full look: the list keeps the omissions visible
         self.assertIn("열 개 이상", ko)
         self.assertIn("ten or more", en)
+
+
+class BuildingFromReferencesTest(unittest.TestCase):
+    """0.2.1: in a replay of a recorded incident, work "made with references" took colours and fonts by eye from pictures
+    and never opened the references' source, although it was within reach. The skill now says to open the inside of the
+    references that are used, and that values picked by eye are the worker's own."""
+
+    def test_the_inside_of_a_reference_is_opened(self):
+        self.assertIn("본떠 만드는 일이면, 쓰려고 고른 참고처는 안쪽까지 연다", read(*SKILL["ko"]))
+        self.assertIn("When the result is modelled on references, open the inside of the ones you use", read(*SKILL["en"]))
+
+    def test_values_picked_by_eye_are_your_own(self):
+        self.assertIn("겉에서 눈으로 뽑은 값은 「내가 지음」이다", read(*SKILL["ko"]))
+        self.assertIn("A value picked by eye from the surface is `mine`", read(*SKILL["en"]))
+
+    def test_an_unopened_inside_is_reported(self):
+        self.assertIn("안쪽을 열지 않은 참고처", read(*SKILL["ko"]))
+        self.assertIn("references whose inside you did not open", read(*SKILL["en"]))
+
+
+class VerifierGateTest(unittest.TestCase):
+    """0.2.0 evals: the fresh reviewer ran in 3 of 5 deep cases, after the skill was read in all 5. Skipping it now leaves the work unfinished."""
+
+    def test_a_deep_report_without_the_second_pair_of_eyes_is_not_finished(self):
+        self.assertIn("깊게 · 가장 깊게에서 다른 눈을 띄우지 않고 쓴 보고는 끝난 것이 아니다", read(*SKILL["ko"]))
+        self.assertIn("A Deep or Deepest report written without the second pair of eyes is not finished", read(*SKILL["en"]))
 
 
 class VerifierBriefTest(unittest.TestCase):

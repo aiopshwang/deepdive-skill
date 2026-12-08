@@ -181,26 +181,26 @@ Where we saw a difference was the opposite case. In an earlier probe, a web rese
 
 Everything behind the table is in the repository: [the three answers, the ledger with its 48 saved originals, the server logs and the per-fact grading](bench/results/RESULTS.md). The write-up also lists what a review caught in our own first report.
 
-### 0.2.0: seven eval cases and two replays of real incidents
+### 0.2.0 and 0.2.1: seven eval cases and two replays of real incidents
 
 0.2.0 changed the procedure after two things we saw: on our eval cases the 0.1.1 skill took 3.7 to 6.2 times the time of the same case without it while the outcome checks came out about the same, and in a replay of a real incident a three-sentence reminder alone already opened the defining sources. To check the change, we wrote seven eval cases for `claude plugin eval` (in Korean, on made-up material, in [`evals/`](evals/); two were held out until the final check) and replayed two recorded incidents of shallow work from a private project. Most numbers below are one run. Read them as observations, not results.
 
 **Eval cases** (Sonnet 5.5 doing the work and judging; skill arm against a no-skill arm in the same run):
 
-| | 0.1.1 (two runs per case) | 0.2.0 (one run per case) |
-|---|---|---|
-| outcome checks failed, skill arm | 2 (both in one run of one case) | 0 |
-| outcome checks failed, no-skill arm in the same runs | 3 (two of them: did not open the change log a correct answer needs) | 1 (the same change log) |
-| time, skill arm ÷ no-skill arm, on the three cases both versions ran | 3.7× – 6.2× (average of two runs) | 1.5× – 2.8× |
-| short plan shown before the first tool call (deep cases) | 0 of 6 | 5 of 5 |
-| skill read · fresh reviewer used (deep cases) | 6 of 6 · 6 of 6 | 5 of 5 · 3 of 5 |
+| | 0.1.1 (two runs per case) | 0.2.0 (one run per case) | 0.2.1 (one run per case) |
+|---|---|---|---|
+| outcome checks failed, skill arm | 2 (both in one run of one case) | 0 | 1 (the no-skill arm failed the same check in the same run) |
+| outcome checks failed, no-skill arm in the same runs | 3 (two of them: did not open the change log a correct answer needs) | 1 (the same change log) | 2 (the same change log, and the check above) |
+| time, skill arm ÷ no-skill arm, on the three cases all versions ran | 3.7× – 6.2× (average of two runs) | 1.5× – 2.8× | 2.3× – 3.7× |
+| short plan shown before the first tool call (deep cases) | 0 of 6 | 5 of 5 | 5 of 5 |
+| skill read · fresh reviewer used (deep cases) | 6 of 6 · 6 of 6 | 5 of 5 · 3 of 5 | 5 of 5 · 4 of 5 |
 
-The outcome checks were mostly passed without the skill too, so they do not show the skill making answers more correct. Two rules of 0.2.0 were not always followed: the case with 24 reference files should have kept a ledger (ten or more things to read in full) and did not, and two of the five deep cases ended without the fresh reviewer.
+The outcome checks were mostly passed without the skill too, so they do not show the skill making answers more correct. Two rules were not always followed. The case with 24 reference files should have kept a ledger (ten or more things to read in full) and did not, in any version. The fresh reviewer was skipped in two deep cases with 0.2.0 and in one with 0.2.1, which makes a report without it unfinished; that rule also added time.
 
 **Replays of two real incidents** (Opus 5.5 at xhigh, one run each, in a fresh copy of the project as it was just before the incident):
 
 - *A casual one-line question about switching the current design to a named method.* The original answer relabelled the existing design with the method's name and never opened a defining source; the owner had to ask again. An agent that did not know which run was which scored the answers against an eight-point checklist written from the owner's second request, before any run: no skill 1 yes · 4 partly · 3 no; a three-sentence reminder alone 4 · 3 · 1; 0.1.1 6 · 2 · 0; a draft of 0.2.0 6 · 2 · 0 (the scorer also flagged a wrong reason in it and receipt counts that did not match its own list). Time and cost: 2 min $0.64; 4 min $1.07; 12 min $5.23; 7 min $2.78.
-- *Visual design options taken from a reference site.* The owner's correction then was to look at the designs closely and use their code. Seven-point checklist, scored the same way: no skill 1 yes · 1 partly · 5 no; 0.2.0 2 · 2 · 3, a small gap. The scorer saw only the final answers; the 0.2.0 run had shown its depth-check line and plan before working, which the final answer does not repeat. Neither run read or used the designs' code, so the owner's main correction would still have to be made. Time and cost: 23 min $5.31; 31 min $9.36.
+- *Visual design options taken from a reference site.* The owner's correction then was to look at the designs closely and use their code. Seven-point checklist, scored the same way: no skill 1 yes · 1 partly · 5 no; 0.2.0 2 · 2 · 3, a small gap. The scorer saw only the final answers; the 0.2.0 run had shown its depth-check line and plan before working, which the final answer does not repeat. Neither run read or used the designs' code, so the owner's main correction would still have to be made. 0.2.1 adds a rule for that: when the result is modelled on references, open the inside of the ones you use, and count a value picked by eye as your own. The rerun downloaded the stylesheets and scripts of the four references it chose and took colours, fonts and corner radii from them; the two values it picked by eye are listed as its own. Scored the same way: 1 yes · 3 partly · 3 no. The scorer counted the code reading only as partly done: the options took values from the code, not its layouts or components, and the references were seen as thumbnails, not as real screens at full size. So the correction is only partly met. Time and cost: 23 min $5.31; 31 min $9.36; 30 min $10.70.
 
 A live Codex session (`codex exec`, one model) ran 0.2.0 on one of the held-out cases: the depth-check line and a two-line plan before any command, the right cause found from the logs, a separate review agent, receipts at the end.
 
@@ -211,16 +211,16 @@ A live Codex session (`codex exec`, one model) ran 0.2.0 on one of the held-out 
 
 ## Status: what is verified and what is not
 
-This is v0.2.0, an early release. In the spirit of the skill:
+This is v0.2.1, an early release. In the spirit of the skill:
 
 | Verified | Not verified yet |
 |---|---|
-| 213 unit tests (tool, installer, hook, procedure text, eval cases, benchmark tools) pass on Python 3.9, 3.11, 3.13 and 3.14. A few create files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` and skip themselves in a sandbox that forbids those names | A plugin install from GitHub in a live Claude Code session |
+| 218 unit tests (tool, installer, hook, procedure text, eval cases, benchmark tools) pass on Python 3.9, 3.11, 3.13 and 3.14. A few create files named `CLAUDE.md`, `AGENTS.md`, `.claude`, `.agents` and skip themselves in a sandbox that forbids those names | A plugin install from GitHub in a live Claude Code session |
 | `claude plugin validate` passes for the marketplace and both plugins (Claude Code 2.1.325) | Codex with the plugin installed, in a live session |
 | Codex CLI 0.153.4 adds the marketplace and installs the plugin (tested with a scratch `CODEX_HOME`) | `npx skills add aiopshwang/deepdive-skill` (the layout follows the convention; we have not run it) |
 | The Korean plugin loaded by `claude plugin eval` in live Claude Code sessions: the hook fires, the skill runs (seven eval cases, below) | A second pair of eyes across tools (Claude ↔ Codex) in a live run |
 | Live Codex sessions (`codex exec`, one model) with the skill in the project's `.agents/skills` and the always-on text in `AGENTS.md`: one run of 0.1.1 and one of 0.2.0 followed the procedure | Variance: most numbers above are one run. Other models |
-| The English edition is a translation of the Korean one, held to it by tests | Any live run of the English edition (all runs used the Korean edition) |
+| The English edition is a translation of the Korean one, held to it by tests; live `claude -p` runs of it on two cases (Sonnet 5.5, English prompts) | The English edition on concept questions and on Opus |
 
 If you try it and the first line is not there, or the agent still skims, that is exactly what we want to hear about.
 
@@ -233,7 +233,7 @@ Make skimming visible instead of asking for effort. deepdive has the agent say w
 Not measurably on our benchmark or our eval cases: the outcome checks came out about the same with and without it. Where we saw a difference was the replay of a real incident, a casual question about adopting a named method: without the skill the answer relabelled the existing design and opened no defining source; with it, the answers opened the defining standards, wrote the conditions with where they were read, and held back the name. That is one run each. What always changes is that you can check what was read, and that an agent that could not read the originals has to say so.
 
 **How much does it cost?**
-On three eval cases, 0.2.0 took 1.5 to 2.8 times the time of the same case without it (0.1.1: 3.7 to 6.2 times on the same cases). A replay of a design job took 31 minutes against 23. We have not measured how the extra time splits between steps. On requests with no signal the cost is one line.
+On three eval cases, 0.2.1 took 2.3 to 3.7 times the time of the same case without it, 0.2.0 1.5 to 2.8 times, and 0.1.1 3.7 to 6.2 times (one or two runs each). A replay of a design job took 31 minutes against 23. We have not measured how the extra time splits between steps. On requests with no signal the cost is one line.
 
 **Is this a "deep research" agent?**
 No. It does not search for you or orchestrate subagents. It is a procedure and a checker that sit on top of whatever your agent already does, including its own research tools.

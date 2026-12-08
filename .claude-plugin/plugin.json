@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "deepdive",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Stops your agent from skimming and makes it show receipts: it says what it will open before starting, opens the real thing instead of summaries, ties each conclusion to where it was read, and ends with what it did and did not see. On the largest jobs, a ledger whose quotes are machine-checked against the saved originals.",
   "author": {
     "name": "aiopshwang",

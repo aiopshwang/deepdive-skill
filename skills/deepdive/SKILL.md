@@ -4,7 +4,7 @@ description: "Do the work several levels deeper instead of skimming, and leave r
 license: MIT
 compatibility: Needs python3 (3.9 or later) to run the bundled ledger tool. Saving web originals needs network access.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   homepage: https://github.com/aiopshwang/deepdive-skill
 ---
 
@@ -53,7 +53,7 @@ Turn it on for casual requests too. Big tasks often start as one-line questions.
 | Deep | everything else | receipts at the end of the reply, and where each supporting point was read; a ledger file too in the cases under "When to keep a ledger" | a fresh agent that has not seen this conversation |
 | Deepest | a Foundation signal, or the decision to adopt a new concept or method | a ledger file, and where each supporting point was read | a different tool (Claude ↔ Codex) |
 
-Things to look at are not links or folders. They are the single items you must open to meet the request: pages, files, screens. Size up before looking, and move up when the count turns out larger or a concept is involved. Steps 2 to 6 are the same for all three sizes.
+Things to look at are not links or folders. They are the single items you must open to meet the request: pages, files, screens. Size up before looking. If you do not know the count yet, pick deep. Move up when the count turns out larger or a concept is involved. Steps 2 to 6 are the same for all three sizes.
 
 ## 2. Say it, then start
 
@@ -78,6 +78,7 @@ Do not read the request's words in the sense that means the least work. Write do
   - `read` — the body or the real screen, from start to end.
   - `dissect` — the inside: read the source code or the raw data, or run it.
 - Unfold what you were given into single items and count them: a site into sections and pages, a folder into files, a long document into chapters.
+- When the result is modelled on references, open the inside of the ones you use: for a web page its source, stylesheets and scripts; for a repository its code; for a document its raw data. Read them (`dissect`) and actually use what is inside (values, structure, code) in the result. A value picked by eye from the surface is `mine`. If the inside cannot be opened, say why.
 - If there is too much to look at deeply, say **before looking** the rule you will use to pick what gets the deep look. Skim everything, pick by that rule, and report how many of how many got the deep look.
 - Note your first idea in one line before looking. After looking, say what changed. If nothing changed, say what you saw that kept it as it was. If the task is a judgment, also open sources that could overturn your first idea.
 - When sources disagree, do not walk past it. Find and read whatever settles which one holds now: dates, versions, later corrections, deprecation notices. Say in the result which side you followed and why. If you cannot settle it, put both in the report.
@@ -92,7 +93,7 @@ Do not read the request's words in the sense that means the least work. Write do
 
 ## 5. Verify
 
-What you missed is not visible to your own check. So Deep and Deepest get a second pair of eyes. How to call one, and the brief to hand over, are in [second pair of eyes](references/verify.md). Use that brief as it is. The outline:
+What you missed is not visible to your own check. So Deep and Deepest get a second pair of eyes. A Deep or Deepest report written without the second pair of eyes is not finished. Call it before you write the report. Only when you cannot (no tool for it, or the project's rules make you ask first) say why in the report. How to call one, and the brief to hand over, are in [second pair of eyes](references/verify.md). Use that brief as it is. The outline:
 
 - Give the verifier only the request (verbatim), the result and the list of what you opened. Not your explanation, and not your excuses.
 - The verifier picks the claims the conclusion turns on, re-opens the real thing and compares, and looks for what the requester would point at on a close look.
@@ -107,7 +108,7 @@ Light checks itself: before answering, hold the reply against the points of step
 1. The conclusion first.
 2. At the end, three receipt lines: what you saw · did not see · made up yourself. No decoration.
    - `Seen:` list what you opened and how deeply (dissect · read · skim). If there is a lot, group it and give "how many of how many". Not a bare number.
-   - `Not seen:` what you could not open or deferred, and why. "None" if nothing.
+   - `Not seen:` what you could not open or deferred, and references whose inside you did not open, with why. "None" if nothing.
    - `Mine:` the parts that did not come from the sources. "None" if nothing.
 3. One line on who verified and what they found.
 
